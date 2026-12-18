@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Capas Internas: sistemasventasweb (Arquitectura Hexagonal)",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "main-view",
+        "label": "Vista General",
+        "focus": [
+          "spa",
+          "entry",
+          "app",
+          "domain",
+          "adapter",
+          "db"
+        ],
+        "note": "Flujo completo desde la SPA Angular hasta MySQL atravesando la arquitectura hexagonal."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "spa",
+      "type": "external",
+      "label": "Angular 22 SPA",
+      "sublabel": "CommonService :4200",
+      "pos": [40, 110],
+      "size": [160, 62]
+    },
+    {
+      "id": "entry",
+      "type": "backend",
+      "label": "REST Entrypoints",
+      "sublabel": "Controllers + ProblemDetail",
+      "brand": "spring",
+      "pos": [260, 110],
+      "size": [175, 62],
+      "tag": "AOP Golden Signals"
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "Application",
+      "sublabel": "application/services",
+      "brand": "spring",
+      "pos": [495, 110],
+      "size": [160, 62],
+      "tag": "Casos de uso"
+    },
+    {
+      "id": "domain",
+      "type": "backend",
+      "label": "Domain & Ports",
+      "sublabel": "domain/{model,ports}",
+      "pos": [715, 110],
+      "size": [160, 62],
+      "tag": "Lógica pura"
+    },
+    {
+      "id": "adapter",
+      "type": "backend",
+      "label": "DB Adapters",
+      "sublabel": "infrastructure/adapters/db",
+      "brand": "spring",
+      "pos": [935, 110],
+      "size": [170, 62],
+      "tag": "Spring Data JPA"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "MySQL 8+",
+      "sublabel": "bd_ventas :3306",
+      "pos": [1165, 110],
+      "size": [145, 62]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Núcleo de Negocio (sin framework)",
+      "wraps": ["domain"]
+    },
+    {
+      "kind": "region",
+      "label": "Infraestructura (adaptadores)",
+      "wraps": ["entry", "adapter", "db"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "spa-to-entry",
+      "from": "spa",
+      "to": "entry",
+      "label": "HTTP JSON",
+      "variant": "emphasis"
+    },
+    {
+      "id": "entry-to-app",
+      "from": "entry",
+      "to": "app",
+      "label": "DTO -> modelo",
+      "labelDy": -25
+    },
+    {
+      "id": "app-to-domain",
+      "from": "app",
+      "to": "domain",
+      "label": "usa puerto"
+    },
+    {
+      "id": "domain-to-adapter",
+      "from": "domain",
+      "to": "adapter",
+      "label": "implementado por",
+      "labelDy": 55
+    },
+    {
+      "id": "adapter-to-db",
+      "from": "adapter",
+      "to": "db",
+      "label": "SQL / JPA"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Arquitectura Hexagonal",
+      "items": [
+        "domain/ y ports/ no dependen de JPA ni de controladores HTTP.",
+        "GoldenSignalsAspect intercepta infrastructure/entrypoints y AbstractGenericRestController."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Calidad y Contratos",
+      "items": [
+        "GlobalExceptionHandler devuelve ProblemDetail (RFC 9457) ante excepciones.",
+        "99 pruebas unitarias en backend y 74 pruebas en frontend (Vitest)."
+      ]
+    }
+  ]
+}

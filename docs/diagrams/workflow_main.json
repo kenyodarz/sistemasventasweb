@@ -1,0 +1,138 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Flujo de Proceso: Validación y Registro de Venta",
+    "quality_profile": "showcase",
+    "animation": "trace",
+    "views": [
+      {
+        "id": "happy-path",
+        "label": "Camino Exitoso",
+        "focus": ["start", "lookup", "validate", "save", "stock", "success"],
+        "note": "Flujo nominal cuando el cliente existe, el producto tiene stock y los datos son válidos."
+      },
+      {
+        "id": "error-path",
+        "label": "Manejo de Errores",
+        "focus": ["lookup", "validate", "rejected"],
+        "note": "Rechazo temprano ante stock agotado o datos inválidos (400 / 404 / ProblemDetail)."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "ui", "label": "Frontend Angular" },
+    { "id": "rules", "label": "Validación y Errores", "variant": "exception" },
+    { "id": "core", "label": "Lógica de Ventas" },
+    { "id": "db", "label": "MySQL / Inventario" }
+  ],
+  "phases": [
+    { "id": "intake", "label": "Consulta", "fromCol": 0, "toCol": 1 },
+    { "id": "check", "label": "Reglas", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "commit", "label": "Persistencia", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["start", "lookup", "validate", "save", "stock", "success"],
+  "nodes": [
+    {
+      "id": "start",
+      "lane": "ui",
+      "col": 0,
+      "type": "external",
+      "label": "Nueva Venta",
+      "sublabel": "empleado logueado",
+      "width": 140
+    },
+    {
+      "id": "lookup",
+      "lane": "ui",
+      "col": 1,
+      "type": "backend",
+      "label": "Buscar Datos",
+      "sublabel": "cliente DNI + producto",
+      "width": 140
+    },
+    {
+      "id": "validate",
+      "lane": "rules",
+      "col": 2,
+      "type": "security",
+      "label": "Validar Stock y DTO",
+      "sublabel": "stock > 0 y @Valid",
+      "tag": "regla estricta",
+      "width": 145
+    },
+    {
+      "id": "rejected",
+      "lane": "rules",
+      "col": 3,
+      "type": "security",
+      "label": "Error 400 / 404",
+      "sublabel": "ProblemDetail / toast",
+      "width": 145
+    },
+    {
+      "id": "save",
+      "lane": "core",
+      "col": 3,
+      "type": "backend",
+      "label": "Serie + Guardar",
+      "sublabel": "venta y detalle",
+      "tag": "GenerarSerie",
+      "width": 145
+    },
+    {
+      "id": "stock",
+      "lane": "db",
+      "col": 4,
+      "type": "database",
+      "label": "Descontar Stock",
+      "sublabel": "UPDATE producto",
+      "width": 140
+    },
+    {
+      "id": "success",
+      "lane": "ui",
+      "col": 5,
+      "type": "backend",
+      "label": "Venta Registrada",
+      "sublabel": "201 Created / redirect",
+      "width": 140
+    }
+  ],
+  "edges": [
+    { "id": "e1", "from": "start", "to": "lookup", "variant": "default" },
+    { "id": "e2", "from": "lookup", "to": "validate", "label": "verificar", "variant": "emphasis" },
+    { "id": "e3", "from": "validate", "to": "save", "label": "válido", "variant": "emphasis" },
+    { "id": "e4", "from": "validate", "to": "rejected", "label": "inválido", "variant": "security", "role": "error" },
+    { "id": "e5", "from": "save", "to": "stock", "label": "actualizar", "variant": "default" },
+    {
+      "id": "e6",
+      "from": "stock",
+      "to": "success",
+      "variant": "emphasis",
+      "role": "return",
+      "fromSide": "right",
+      "toSide": "right",
+      "route": "outside-right",
+      "width": 1.2
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Flujo Exitoso",
+      "items": [
+        "El número de serie se formatea a 8 dígitos antes de guardar la cabecera.",
+        "Cada ítem descuenta stock únicamente tras validar existencia."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Control de Errores",
+      "items": [
+        "Datos inválidos o stock en cero detienen la operación sin alterar MySQL.",
+        "GlobalExceptionHandler uniforma las excepciones en ProblemDetail."
+      ]
+    }
+  ]
+}

@@ -14,6 +14,8 @@ Aplicación web empresarial moderna para la gestión y registro de ventas. Permi
 *   **Alta Cobertura de Pruebas**: **99** pruebas unitarias en el backend (JUnit 5 y Mockito) y **74** pruebas unitarias en el frontend (Vitest `4`).
 
 *   **API REST Documentada**: Guía paso a paso con ejemplos `curl` en [API_GUIDE.md](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/docs/API_GUIDE.md) y Swagger UI interactivo.
+*   **Portal de Documentación (3 Audiencias)**: [docs/index.md](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/docs/index.md) — **Funcionales**, **Líderes/PO** y **Pares Técnicos** (compatible con GitHub Pages y Backstage TechDocs).
+*   **Diagramas Interactivos**: [Topología y Stack (`stack-architecture.html`)](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/docs/diagrams/stack-architecture.html) · [Capas Internas (`architecture_layers.html`)](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/docs/diagrams/architecture_layers.html) · [Secuencia Principal (`sequence_main.html`)](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/docs/diagrams/sequence_main.html) · [Flujo de Proceso (`workflow_main.html`)](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/docs/diagrams/workflow_main.html).
 
 ---
 
