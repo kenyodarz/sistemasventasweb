@@ -33,10 +33,10 @@ class GoldenSignalsAspect(private val registry: MeterRegistry) {
     private val activeRequests = ConcurrentHashMap<String, AtomicInteger>()
 
     /**
-     * Define qué métodos serán interceptados: cualquier clase dentro de `infrastructure.entrypoints`
+     * Define qué métodos serán interceptados: cualquier clase dentro de `..adapter.rest.in..*`
      * o que herede de [AbstractGenericRestController].
      */
-    @Pointcut("within(com.bykenyodarz.sistemasventasweb.infrastructure.entrypoints..*) || execution(* com.bykenyodarz.sistemasventasweb.shared.entrypoints.AbstractGenericRestController+.*(..))")
+    @Pointcut("within(com.bykenyodarz.sistemasventasweb..adapter.rest.in..*) || execution(* com.bykenyodarz.sistemasventasweb.shared.entrypoints.AbstractGenericRestController+.*(..))")
     fun controllerMethods() {}
 
     /**

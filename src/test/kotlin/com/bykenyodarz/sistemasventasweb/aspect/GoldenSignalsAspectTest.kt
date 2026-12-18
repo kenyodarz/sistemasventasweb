@@ -1,7 +1,7 @@
 package com.bykenyodarz.sistemasventasweb.aspect
 
-import com.bykenyodarz.sistemasventasweb.infrastructure.entrypoints.ClienteRestController
-import com.bykenyodarz.sistemasventasweb.infrastructure.entrypoints.VentasRestController
+import com.bykenyodarz.sistemasventasweb.cliente.adapter.rest.`in`.v1.ClienteRestController
+import com.bykenyodarz.sistemasventasweb.venta.adapter.rest.`in`.v1.VentasRestController
 import com.bykenyodarz.sistemasventasweb.shared.entrypoints.AbstractGenericRestController
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import org.aspectj.lang.ProceedingJoinPoint
