@@ -1,8 +1,15 @@
 package com.bykenyodarz.sistemasventasweb.venta.adapter.rest.`in`.v1
 
 import com.bykenyodarz.sistemasventasweb.venta.port.`in`.VentaServiceAPI
+import com.bykenyodarz.sistemasventasweb.venta.port.`in`.ItemVentaCommand
+import com.bykenyodarz.sistemasventasweb.venta.port.`in`.RegistrarVentaCommand
+import com.bykenyodarz.sistemasventasweb.venta.port.`in`.RegistrarVentaResult
+import com.bykenyodarz.sistemasventasweb.venta.domain.DetalleVenta
 import com.bykenyodarz.sistemasventasweb.venta.domain.Venta
 import com.bykenyodarz.sistemasventasweb.venta.adapter.rest.`in`.dto.CreateVentaRequest
+import com.bykenyodarz.sistemasventasweb.venta.adapter.rest.`in`.dto.ItemVentaRequest
+import com.bykenyodarz.sistemasventasweb.venta.adapter.rest.`in`.dto.RegistrarVentaRequest
+import com.bykenyodarz.sistemasventasweb.venta.adapter.rest.`in`.dto.RegistrarVentaResponse
 import com.bykenyodarz.sistemasventasweb.venta.adapter.rest.`in`.dto.VentaResponse
 import com.bykenyodarz.sistemasventasweb.venta.util.GenerarSerie
 import org.junit.jupiter.api.Assertions.*
@@ -128,6 +135,34 @@ class VentasRestControllerTest {
         assertEquals(16, body.dato)
         assertEquals("00000016", body.numero)
         verify(service).findMAxNumeroSerie()
+    }
+
+    @Test
+    fun `registrarVenta responde 201 Created con venta y detalles`() {
+        val request = RegistrarVentaRequest(
+            idCliente = 1,
+            idEmpleado = 2,
+            items = listOf(ItemVentaRequest(idProducto = 10, cantidad = 2))
+        )
+        val expectedCommand = RegistrarVentaCommand(
+            idCliente = 1,
+            idEmpleado = 2,
+            items = listOf(ItemVentaCommand(idProducto = 10, cantidad = 2))
+        )
+        val ventaGuardada = Venta(idVenta = 5, numeroSerie = "00000001", monto = 40.0, estado = "1")
+        val detalleGuardado = DetalleVenta(idDetalleVenta = 9, venta = ventaGuardada, cantidad = 2, precioVenta = 20.0)
+        `when`(service.registrarVenta(expectedCommand)).thenReturn(
+            RegistrarVentaResult(venta = ventaGuardada, detalles = listOf(detalleGuardado))
+        )
+
+        val response = controller.registrarVenta(request)
+
+        assertEquals(HttpStatus.CREATED, response.statusCode)
+        val body = response.body as RegistrarVentaResponse
+        assertEquals(5, body.venta.idVenta)
+        assertEquals("00000001", body.venta.numeroSerie)
+        assertEquals(1, body.detalles.size)
+        verify(service).registrarVenta(expectedCommand)
     }
 
     private fun anyNonNullVenta(): Venta {
