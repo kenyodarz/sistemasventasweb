@@ -75,8 +75,8 @@ describe('ClienteService', () => {
       expect(cliente).toEqual(mockCliente);
     });
 
-    const req = httpMock.expectOne(`${API_URL}/clientes/delete/1`);
-    expect(req.request.method).toBe('GET');
+    const req = httpMock.expectOne(`${API_URL}/clientes/1`);
+    expect(req.request.method).toBe('DELETE');
     req.flush(mockCliente);
   });
 

@@ -8,6 +8,10 @@ import { API_URL } from "src/environments/environment";
 // Modelo
 import { DetalleVenta } from "src/app/core/models/detalle-venta";
 
+/**
+ * Servicio Angular para comunicarse con `/api/detalle`.
+ * Usa únicamente las operaciones CRUD heredadas de {@link CommonService}.
+ */
 @Injectable({
   providedIn: 'root',
 })

@@ -9,6 +9,10 @@ import { API_URL } from "src/environments/environment";
 import { Producto } from "src/app/core/models/producto";
 import { Observable } from 'rxjs';
 
+/**
+ * Servicio Angular para comunicarse con `/api/productos`.
+ * Hereda el CRUD básico de {@link CommonService} y añade consultas de inventario.
+ */
 @Injectable({
   providedIn: 'root',
 })
@@ -18,10 +22,21 @@ export class ProductoService extends CommonService<Producto, number> {
     super(http);
   }
 
+  /**
+   * Obtiene un producto únicamente si existe y tiene stock disponible (`GET /api/productos/with-stock/{id}`).
+   * @param id Identificador del producto.
+   * @returns Observable con el producto disponible.
+   */
   obtenerProductoConStock(id: number): Observable<Producto> {
     return this.http.get<Producto>(`${this.URL_API}/with-stock/${id}`);
   }
 
+  /**
+   * Descuenta unidades del stock de un producto (`GET /api/productos/actualizar/{id}/{cantidad}`).
+   * @param id Identificador del producto a actualizar.
+   * @param cantidad Unidades vendidas a restar del stock actual.
+   * @returns Observable con el producto actualizado.
+   */
   actualizarStock(id: number, cantidad: number): Observable<Producto> {
     return this.http.get<Producto>(`${this.URL_API}/actualizar/${id}/${cantidad}`)
   }

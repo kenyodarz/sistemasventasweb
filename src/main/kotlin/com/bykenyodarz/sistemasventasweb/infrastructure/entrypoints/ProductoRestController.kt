@@ -10,6 +10,12 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
+/**
+ * Controlador REST para gestionar productos e inventario en `/api/productos`.
+ *
+ * Hereda el CRUD base de [AbstractGenericRestController] y añade operaciones para consultar
+ * productos con stock disponible y descontar unidades vendidas.
+ */
 @RestController
 @CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/productos")
@@ -38,6 +44,12 @@ class ProductoRestController(
     }
 ) {
 
+    /**
+     * Consulta un producto únicamente si existe y tiene stock mayor a cero.
+     *
+     * @param id Identificador del producto.
+     * @return `200 OK` con el [ProductoResponse], o `404 Not Found` si no existe o no tiene stock.
+     */
     @GetMapping("/with-stock/{id}")
     fun findProductoWithStock(@PathVariable id: Int): ResponseEntity<*> {
         return when (val producto = productoServiceAPI.findProductoWithStock(id)) {
@@ -46,6 +58,13 @@ class ProductoRestController(
         }
     }
 
+    /**
+     * Descuenta la cantidad vendida del stock actual de un producto y guarda el cambio.
+     *
+     * @param id Identificador del producto a actualizar.
+     * @param cantidad Número de unidades a restar del stock.
+     * @return `200 OK` con el producto actualizado, o `404 Not Found` si no existe.
+     */
     @GetMapping("/actualizar/{id}/{cantidad}")
     fun actualizarStock(@PathVariable id: Int, @PathVariable cantidad: Int): ResponseEntity<*> {
         return when (val producto = productoServiceAPI.getById(id)) {

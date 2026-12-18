@@ -15,15 +15,37 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
+/**
+ * Aspecto AOP encargado de medir automáticamente las **4 Golden Signals** (SRE) en cada llamada
+ * a los controladores REST del proyecto, sin ensuciar el código de negocio con lógica de métricas:
+ *
+ * 1. **Latencia**: cuánto tarda cada petición (`http_requests_latency_seconds`).
+ * 2. **Errores**: cuántas peticiones lanzan excepciones (`http_requests_errors_total`).
+ * 3. **Tráfico**: cuántas peticiones se atienden (`http_requests_total`).
+ * 4. **Saturación**: cuántas peticiones se ejecutan al mismo tiempo (`http_requests_active`).
+ *
+ * @property registry Registro de Micrometer donde se publican las métricas hacia Prometheus.
+ */
 @Aspect
 @Component
 class GoldenSignalsAspect(private val registry: MeterRegistry) {
 
     private val activeRequests = ConcurrentHashMap<String, AtomicInteger>()
 
-    @Pointcut("within(com.bykenyodarz.sistemasventasweb.controllers..*) || execution(* com.bykenyodarz.sistemasventasweb.shared.GenericRestController+.*(..))")
+    /**
+     * Define qué métodos serán interceptados: cualquier clase dentro de `infrastructure.entrypoints`
+     * o que herede de [AbstractGenericRestController].
+     */
+    @Pointcut("within(com.bykenyodarz.sistemasventasweb.infrastructure.entrypoints..*) || execution(* com.bykenyodarz.sistemasventasweb.shared.entrypoints.AbstractGenericRestController+.*(..))")
     fun controllerMethods() {}
 
+    /**
+     * Envuelve la ejecución de cada endpoint para medir tiempo, errores, tráfico y concurrencia.
+     *
+     * @param joinPoint Punto de ejecución del método del controlador interceptado.
+     * @return El mismo resultado que devuelve el controlador original.
+     * @throws Throwable Vuelve a lanzar cualquier excepción tras registrarla en las métricas.
+     */
     @Around("controllerMethods()")
     fun monitorGoldenSignals(joinPoint: ProceedingJoinPoint): Any? {
         val request = (RequestContextHolder.getRequestAttributes() as? ServletRequestAttributes)?.request

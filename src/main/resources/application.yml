@@ -1,9 +1,9 @@
 spring:
   # Conexion a la base de datos
   datasource:
-    url: jdbc:mysql://localhost:3306/bd_ventas?serverTimezone=UTC
-    username: root
-    password: barcelona
+    url: ${DB_URL:jdbc:mysql://localhost:3306/bd_ventas?serverTimezone=UTC}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:barcelona}
     driver-class-name: com.mysql.cj.jdbc.Driver
   # Configuraciones del JPA
   jpa:
@@ -22,12 +22,12 @@ spring:
 # Manejo del log en modo trazabilidad para observar el comportamiento de las variables
 logging:
   level:
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
-# Configuraciones del Spring Security
+    org.hibernate.orm.jdbc.bind: TRACE
+# Configuraciones de JWT (preparadas para variables de entorno)
 CDM:
   app:
-    jwtExpirationMs: 86400000
-    jwtSecret: d16a249613a9969aca19846263698f0223eeccf0e64bd62284bac665671fcb17
+    jwtExpirationMs: ${JWT_EXPIRATION_MS:86400000}
+    jwtSecret: ${JWT_SECRET:d16a249613a9969aca19846263698f0223eeccf0e64bd62284bac665671fcb17}
 
 # Configuracion de Actuator, Prometheus y OpenTelemetry
 management:

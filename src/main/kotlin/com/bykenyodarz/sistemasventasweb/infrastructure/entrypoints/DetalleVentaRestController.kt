@@ -16,6 +16,11 @@ import com.bykenyodarz.sistemasventasweb.shared.entrypoints.AbstractGenericRestC
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.web.bind.annotation.*
 
+/**
+ * Controlador REST para gestionar los renglones (ítems) de cada venta en `/api/detalle`.
+ *
+ * Utiliza únicamente las operaciones CRUD heredadas de [AbstractGenericRestController].
+ */
 @RestController
 @CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/detalle")

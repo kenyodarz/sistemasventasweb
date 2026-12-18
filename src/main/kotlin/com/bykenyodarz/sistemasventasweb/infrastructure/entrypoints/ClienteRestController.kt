@@ -10,6 +10,12 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
+/**
+ * Controlador REST para gestionar clientes en `/api/clientes`.
+ *
+ * Hereda las operaciones CRUD base (`/all`, `/{id}`, `/save`, `DELETE /{id}`) de
+ * [AbstractGenericRestController] y añade la búsqueda por DNI.
+ */
 @RestController
 @CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/clientes")
@@ -38,6 +44,12 @@ class ClienteRestController(
     }
 ) {
 
+    /**
+     * Busca un cliente por su número de documento (DNI).
+     *
+     * @param dni Documento de identidad del cliente.
+     * @return `200 OK` con el [ClienteResponse], o `404 Not Found` si no existe.
+     */
     @GetMapping("/dni/{dni}")
     fun findByDni(@PathVariable dni: String): ResponseEntity<*> {
         return when (val cliente = clienteServiceAPI.findByDni(dni)) {

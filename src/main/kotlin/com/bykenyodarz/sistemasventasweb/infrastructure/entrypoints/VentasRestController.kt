@@ -14,6 +14,12 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
+/**
+ * Controlador REST para gestionar ventas en `/api/ventas`.
+ *
+ * Hereda el CRUD base de [AbstractGenericRestController] y añade el endpoint para obtener
+ * el siguiente número de serie correlativo.
+ */
 @RestController
 @CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/ventas")
@@ -80,6 +86,11 @@ class VentasRestController(
     }
 ) {
 
+    /**
+     * Calcula el próximo número de serie de factura con formato de 8 dígitos (ej. `00000001`).
+     *
+     * @return `200 OK` con un objeto [GenerarSerie] conteniendo el valor numérico y formateado.
+     */
     @GetMapping("/serie")
     fun obtenerNumeroSerie(): ResponseEntity<GenerarSerie> {
         val generarSerie = GenerarSerie()

@@ -1,26 +1,43 @@
 # Sistemas de Ventas Web (sistemasventasweb)
 
-Este proyecto es una aplicación web empresarial moderna para la gestión y registro de ventas. Permite administrar clientes, empleados y productos en inventario, y procesar transacciones de venta con validaciones en tiempo real, actualización automática de stock y formateo automático de números de serie de facturación.
+Aplicación web empresarial moderna para la gestión y registro de ventas. Permite administrar clientes, empleados y productos en inventario, y procesar transacciones de venta con validaciones en tiempo real, actualización automática de stock, formateo de números de serie de facturación y observabilidad basada en SRE Golden Signals.
 
 ---
 
 ## Características Principales
 
-*   **Arquitectura Genérica en el Backend**: Abstracción del CRUD clásico mediante clases genéricas (`GenericRestController`, `GenericServiceImpl`, `GenericServiceAPI`) que reducen la duplicación de código.
-*   **Base de Datos Relacional**: Conexión e integración con MySQL usando Spring Data JPA e Hibernate con generación automática de esquemas y auditoría de fechas de venta mediante `@PrePersist`.
-*   **Frontend SPA Moderno**: Interfaz interactiva construida en Angular 22 utilizando componentes standalone de alto rendimiento, formularios reactivos y componentes visuales premium a través de PrimeNG 21.
-*   **Validaciones en Tiempo Real**: Control estricto de existencias de stock temporal en el frontend y validación persistente en el backend antes de descontar del inventario.
-*   **Seguridad y Autenticación**: Manejo del estado del usuario logueado en la sesión mediante un guardián de rutas (`LoginGuard`) y almacenamiento local seguro de sesión.
-*   **Alta Cobertura de Pruebas**: Suite de pruebas robusta en ambos lados (98 pruebas unitarias en Kotlin con JUnit 5/Mockito y 74 pruebas unitarias en Angular con Jasmine/Karma).
+*   **Arquitectura Hexagonal en el Backend**: Separación clara en `domain` (modelos y puertos), `application` (servicios/casos de uso), `infrastructure` (adaptadores JPA y entrypoints REST) y `shared` (operaciones CRUD genéricas reutilizables).
+*   **Manejo Global de Errores (RFC 9457)**: `@RestControllerAdvice` centralizado (`GlobalExceptionHandler`) que responde con `ProblemDetail` estándar ante errores de validación, recursos inexistentes, argumentos inválidos y excepciones no controladas.
+*   **Base de Datos Relacional**: Integración con MySQL mediante Spring Data JPA e Hibernate (Spring Boot `4.1.0`, Kotlin `2.4.0`, JDK `25`) con `open-in-view: false` y credenciales parametrizadas por variables de entorno.
+*   **Observabilidad SRE (Golden Signals)**: Instrumentación AOP (`GoldenSignalsAspect`) que expone métricas de **latencia**, **tráfico**, **errores** y **saturación** hacia Actuator/Prometheus, además de trazas con OpenTelemetry (`docker-compose.yml`).
+*   **Frontend SPA Moderno**: Interfaz construida en Angular `22` con componentes standalone, formularios reactivos y PrimeNG `21`.
+*   **Alta Cobertura de Pruebas**: **99** pruebas unitarias en el backend (JUnit 5 y Mockito) y **74** pruebas unitarias en el frontend (Vitest `4`).
+
+*   **API REST Documentada**: Guía paso a paso con ejemplos `curl` en [API_GUIDE.md](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/docs/API_GUIDE.md) y Swagger UI interactivo.
+
+---
+
+## Glosario Rápido (para quien empieza)
+
+| Término | Explicación simple |
+| :--- | :--- |
+| **Arquitectura Hexagonal** | Forma de organizar el backend separando las reglas del negocio (`domain`) de los detalles técnicos como la base de datos o HTTP (`infrastructure`). Como cambiar el cargador de un celular sin cambiar el celular. |
+| **Puerto y Adaptador** | El *puerto* es una interfaz ("qué necesito hacer"); el *adaptador* es la clase concreta ("cómo lo hago con MySQL o HTTP"). |
+| **DTO** | Objeto sencillo que solo transporta datos entre el navegador y el servidor (como un formulario en papel), sin lógica de negocio. |
+| **ORM / JPA** | Traductor automático entre objetos de Kotlin y tablas de MySQL, para no escribir SQL repetitivo en cada consulta. |
+| **API REST** | Manera estándar de comunicar frontend y backend mediante URLs y verbos HTTP (`GET`, `POST`, `DELETE`). |
+| **`ProblemDetail`** | Formato estándar de JSON (RFC 9457) para responder errores de forma clara y uniforme. |
+| **AOP / Golden Signals** | Técnica para medir automáticamente cada petición (latencia, tráfico, errores y saturación) sin repetir código de medición en cada controlador. |
+| **Guard (`LoginGuard`)** | "Portero" en Angular que revisa si el empleado inició sesión antes de dejarlo entrar a una pantalla. |
 
 ---
 
 ## Arquitectura
 
-El sistema está dividido en dos partes principales que se comunican mediante servicios REST en formato JSON:
+El sistema está dividido en dos módulos que se comunican mediante servicios REST en formato JSON, apoyados por un stack de observabilidad opcional vía Docker Compose:
 
-1.  **Frontend (Angular)**: Aplicación de página única (SPA) estructurada en componentes standalone y servicios de negocio.
-2.  **Backend (Spring Boot)**: API REST construida bajo una arquitectura tradicional de capas que separa los controladores (HTTP), servicios (lógica de negocio), repositorios (acceso a base de datos JPA) y modelos (entidades del ORM).
+1.  **Frontend (Angular 22)**: SPA estructurada en componentes standalone y servicios genéricos (`CommonService`).
+2.  **Backend (Spring Boot 4.1 / Kotlin 2.4)**: API REST organizada con arquitectura hexagonal (`domain`, `application`, `infrastructure`, `shared`).
 
 ### Diagrama de Arquitectura
 
@@ -29,13 +46,19 @@ graph TD
     subgraph Frontend [Angular SPA - Puerto 4200]
         Router[Angular Router & LoginGuard]
         Comp[Componentes: Login, Clientes, Empleados, Productos, RegistrarVenta]
-        Serv[Servicios: ClienteService, EmpleadoService, ProductoService, VentaService, TokenStorage]
+        Serv[Servicios: CommonService, ClienteService, EmpleadoService, ProductoService, VentaService]
     end
 
-    subgraph Backend [Spring Boot API - Puerto 8080]
-        Ctrl[GenericRestController & Controladores Específicos]
-        ServImpl[GenericServiceImpl & Servicios de Negocio]
-        Repo[JpaRepository & Repositorios de Entidad]
+    subgraph Backend [Spring Boot 4.1 API - Puerto 8080]
+        Aspect[GoldenSignalsAspect - AOP]
+        Ctrl[infrastructure/entrypoints: REST Controllers + GlobalExceptionHandler]
+        App[application/services: Casos de uso]
+        Port[domain/ports: Interfaces de repositorio]
+        Adapter[infrastructure/adapters/db: Adaptadores JPA]
+    end
+
+    subgraph Observability [Observabilidad]
+        Actuator[Actuator / Prometheus / OTel]
     end
 
     subgraph Storage [Base de Datos]
@@ -44,215 +67,208 @@ graph TD
 
     Router --> Comp
     Comp --> Serv
-    Serv -- Solicitudes HTTP (JSON) --> Ctrl
-    Ctrl --> ServImpl
-    ServImpl --> Repo
-    Repo --> DB
+    Serv -- HTTP / JSON --> Ctrl
+    Aspect -. intercepta .-> Ctrl
+    Aspect --> Actuator
+    Ctrl --> App
+    App --> Port
+    Adapter -. implementa .-> Port
+    Adapter --> DB
 ```
 
 ---
 
 ## Requisitos Previos
 
-Asegúrate de contar con el siguiente software instalado con las versiones exactas para garantizar la compatibilidad del compilador:
-
-*   **Java**: JDK 25
-*   **Node.js**: v20.x o superior
-*   **Angular CLI**: v22.x
-*   **Maven**: v3.9.x (o utilizar el wrapper `./mvnw` incluido)
-*   **MySQL Server**: v8.x o superior (funcionando por defecto en el puerto 3306)
+*   **Java**: JDK `25`
+*   **Node.js**: `>=24.15.0` requerido por Angular CLI `22.x` *(en entornos con Node `22.x`, los scripts de `web/package.json` incluyen temporalmente `tmp/fake-node-version.js`)*
+*   **pnpm** (recomendado en `/web`) o **npm**
+*   **Maven**: `3.9.x` (o el wrapper `./mvnw` / `mvnw.cmd` incluido)
+*   **MySQL Server**: `8.x` o superior (puerto `3306`)
 
 ---
 
 ## Instalación Paso a Paso
 
-Sigue estas instrucciones para clonar y preparar los dos entornos locales.
-
 ### Paso 1: Configurar la Base de Datos
-1. Accede a tu consola o cliente de MySQL (por ejemplo, MySQL Workbench).
-2. Crea el esquema de base de datos necesario para el proyecto:
-   ```sql
-   CREATE DATABASE bd_ventas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
+Crea el esquema en tu servidor MySQL:
+```sql
+CREATE DATABASE bd_ventas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-### Paso 2: Clonar y Preparar el Backend
-1. Abre tu terminal en la raíz del repositorio.
-2. Verifica que tienes configurado el JDK 25:
-   ```bash
-   java -version
-   ```
-3. Compila el backend descargando las dependencias de Maven:
-   ```bash
-   ./mvnw clean install -DskipTests
-   ```
+### Paso 2: Preparar el Backend
+Verifica JDK 25 y compila el backend:
+```bash
+java -version
+./mvnw clean install -DskipTests
+```
 
 ### Paso 3: Instalar Dependencias del Frontend
-1. Navega a la carpeta `/web`:
-   ```bash
-   cd web
-   ```
-2. Instala las dependencias del proyecto Angular utilizando npm:
-   ```bash
-   npm install
-   ```
+```bash
+cd web
+pnpm install
+```
 
 ---
 
 ## Configuración
 
-La configuración del backend se encuentra en el archivo [application.yml](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/src/main/resources/application.yml). Puedes ajustar las propiedades según tu entorno local:
+La configuración del backend reside en [application.yml](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/src/main/resources/application.yml) y admite sobrescritura mediante variables de entorno:
 
-| Propiedad | Descripción | Valor de Ejemplo | Requerido |
-| :--- | :--- | :--- | :--- |
-| `spring.datasource.url` | URI de conexión JDBC a la base de datos MySQL | `jdbc:mysql://localhost:3306/bd_ventas?serverTimezone=UTC` | **Sí** |
-| `spring.datasource.username` | Nombre de usuario de acceso a MySQL | `root` | **Sí** |
-| `spring.datasource.password` | Contraseña de acceso a MySQL | `barcelona` | **Sí** |
-| `spring.datasource.driver-class-name` | Driver de conexión JDBC de MySQL | `com.mysql.cj.jdbc.Driver` | **Sí** |
-| `spring.jpa.show-sql` | Muestra en consola las consultas SQL generadas por Hibernate | `true` | No |
-| `CDM.app.jwtSecret` | Clave secreta para la firma y verificación de tokens | `d16a249613a9969aca19846...` | **Sí** |
-| `CDM.app.jwtExpirationMs` | Tiempo de expiración del token JWT en milisegundos | `86400000` (24 horas) | **Sí** |
+| Propiedad | Variable de Entorno | Valor por Defecto (local) |
+| :--- | :--- | :--- |
+| `spring.datasource.url` | `DB_URL` | `jdbc:mysql://localhost:3306/bd_ventas?serverTimezone=UTC` |
+| `spring.datasource.username` | `DB_USER` | `root` |
+| `spring.datasource.password` | `DB_PASSWORD` | `barcelona` |
+| `CDM.app.jwtExpirationMs` | `JWT_EXPIRATION_MS` | `86400000` (24 horas) |
+| `CDM.app.jwtSecret` | `JWT_SECRET` | *(valor local de desarrollo)* |
+| `logging.level.org.hibernate.orm.jdbc.bind` | — | `TRACE` |
+| `management.otlp.tracing.endpoint` | — | `http://localhost:4318/v1/traces` |
+
+> **Nota**: En entornos compartidos o producción, define siempre `DB_PASSWORD` y `JWT_SECRET` mediante variables de entorno.
 
 ---
 
 ## Ejecución del Proyecto
 
-Sigue estos comandos para ejecutar ambos módulos en modo de desarrollo.
-
-### Levantar el Backend (Spring Boot)
-Desde la raíz del repositorio, ejecuta:
+### Backend (Spring Boot)
+Desde la raíz del repositorio:
 ```bash
 ./mvnw spring-boot:run
 ```
-*   La API REST estará disponible en: [http://localhost:8080](http://localhost:8080)
-*   La documentación interactiva de OpenAPI/Swagger UI estará en: [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+*   API REST: [http://localhost:8080](http://localhost:8080)
+*   OpenAPI / Swagger UI: [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+*   Actuator Health: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
+*   Métricas Prometheus: [http://localhost:8080/actuator/prometheus](http://localhost:8080/actuator/prometheus)
 
-### Levantar el Frontend (Angular)
-Desde el directorio `/web`, ejecuta:
+### Frontend (Angular)
+Desde `/web`:
 ```bash
-npm start
+pnpm start
 ```
-o alternativamente:
+*   Interfaz web: [http://localhost:4200](http://localhost:4200)
+
+### Stack de Observabilidad (Opcional)
+Para levantar Prometheus, Grafana y OpenTelemetry Collector:
 ```bash
-npx ng serve
+docker compose up -d
 ```
-*   La interfaz de usuario del sistema estará disponible en: [http://localhost:4200](http://localhost:4200)
 
 ---
 
 ## Ejemplo de Uso Rápido (Flujo de Negocio Completo)
 
-Sigue esta guía paso a paso para simular el proceso de inicio de sesión y registro de una venta completa:
-
-1.  **Inicio de Sesión (Login)**:
-    *   Navega a [http://localhost:4200/login](http://localhost:4200/login).
-    *   Ingresa el **usuario** y **DNI** de un empleado registrado en la base de datos (por ejemplo, `user: emp01`, `dni: 44444444`).
-    *   Haz clic en "Iniciar Sesión". El frontend enviará una petición a `/api/empleados/validar/emp01/44444444`. Si es correcto, guardará los datos en el `sessionStorage` e iniciará la sesión redirigiendo a la pantalla principal `/home`.
+1.  **Inicio de Sesión**: Navega a [http://localhost:4200/login](http://localhost:4200/login) e ingresa el usuario y DNI de un empleado registrado (p. ej. `user: emp01`, `dni: 44444444`). El frontend consulta `GET /api/empleados/validar/{user}/{dni}` y guarda la sesión en `sessionStorage`.
 2.  **Registro de Venta**:
-    *   Haz clic en la opción "Registrar Venta" en el menú de navegación superior.
-    *   **Buscar Cliente**: En la sección de datos del cliente, introduce un DNI registrado (por ejemplo, `11111111`) y haz clic en "Buscar". La aplicación consultará `/api/clientes/dni/11111111` y cargará automáticamente los nombres del cliente.
-    *   **Buscar Producto**: En la sección de productos, ingresa el ID del producto (por ejemplo, `1`) y presiona "Buscar". Se consultará `/api/productos/with-stock/1` para validar que exista y tenga stock > 0.
-    *   **Agregar Producto**: Escribe la cantidad deseada (por ejemplo, `2`) y haz clic en "Agregar". El producto se sumará a la tabla inferior y se calculará el subtotal e IVA/Total acumulados en tiempo real.
-    *   **Generar Venta**: Haz clic en el botón "Generar Venta". El sistema realizará los siguientes pasos secuenciales:
-        1.  Obtendrá el siguiente número de serie disponible haciendo una llamada a `GET /api/ventas/serie`.
-        2.  Guardará la cabecera de la venta mediante una petición `POST /api/ventas/save` con el cliente, empleado y monto total.
-        3.  Guardará cada ítem de detalle de venta con `POST /api/detalle/save`.
-        4.  Actualizará el stock disponible del producto restando la cantidad vendida a través de la petición `GET /api/productos/actualizar/{idProducto}/{cantidad}`.
-        5.  Si todo es exitoso, mostrará un toast de éxito y redirigirá al usuario a `/home`.
+    *   En "Registrar Venta", busca un cliente por DNI (`GET /api/clientes/dni/{dni}`).
+    *   Busca un producto con stock (`GET /api/productos/with-stock/{id}`) y agrégalo al carrito.
+    *   Al generar la venta se ejecutan secuencialmente:
+        1.  `GET /api/ventas/serie` para obtener el siguiente número de serie.
+        2.  `POST /api/ventas/save` para registrar la cabecera.
+        3.  `POST /api/detalle/save` para guardar cada detalle.
+        4.  `GET /api/productos/actualizar/{idProducto}/{cantidad}` para descontar stock.
 
 ---
 
 ## Estructura del Proyecto
 
-### Backend (Spring Boot & Kotlin)
-```
+### Backend (Spring Boot 4.1 & Kotlin 2.4)
+```text
 sistemasventasweb/
 ├── src/
 │   ├── main/
 │   │   ├── kotlin/com/bykenyodarz/sistemasventasweb/
-│   │   │   ├── controllers/         # Controladores REST específicos de la API
-│   │   │   ├── models/              # Entidades JPA (Cliente, Empleado, Producto, Venta, DetalleVenta)
-│   │   │   ├── repositories/        # Interfaces Repositories de Spring Data JPA
-│   │   │   ├── services/            # Lógica de negocio (apis/ define interfaces, impl/ la implementación)
-│   │   │   ├── shared/              # Clases genéricas del CRUD (Controller, Service, ServiceImpl)
-│   │   │   └── util/                # Clases de utilería (GenerarSerie)
+│   │   │   ├── application/services/       # Servicios y casos de uso
+│   │   │   ├── aspect/                     # GoldenSignalsAspect (SRE AOP)
+│   │   │   ├── config/                     # MetricsConfig (Micrometer)
+│   │   │   ├── domain/
+│   │   │   │   ├── model/                  # Modelos de dominio
+│   │   │   │   └── ports/                  # Interfaces (puertos) de repositorio
+│   │   │   ├── infrastructure/
+│   │   │   │   ├── adapters/db/            # Entidades JPA, mappers y repositorios Spring Data
+│   │   │   │   └── entrypoints/            # Controladores REST, DTOs y GlobalExceptionHandler
+│   │   │   ├── shared/                     # Abstracciones genéricas (domain, application, entrypoints, infrastructure)
+│   │   │   └── util/                       # GenerarSerie, SwaggerConfiguration
 │   │   └── resources/
-│   │       ├── application.yml      # Configuración de base de datos MySQL y seguridad
-│   │       └── static/              # Recursos estáticos
+│   │       ├── application.yml             # Configuración de BD, logging, JWT y Actuator/OTel
+│   │       └── static/                     # Recursos estáticos
 │   └── test/
-│       └── kotlin/                  # 98 pruebas unitarias (JUnit 5 & Mockito)
-├── mvnw                             # Maven Wrapper para entornos Linux/macOS
-├── mvnw.cmd                         # Maven Wrapper para Windows
-└── pom.xml                          # Dependencias de Maven, Kotlin y plugins
+│       └── kotlin/                         # 99 pruebas unitarias (JUnit 5 & Mockito)
+├── docker-compose.yml                      # Stack local de observabilidad
+├── mvnw / mvnw.cmd                         # Maven Wrapper
+└── pom.xml                                 # Dependencias, Kotlin, Surefire y plugins
 ```
 
 ### Frontend (Angular 22 & TypeScript)
-```
+```text
 web/
 ├── src/
 │   ├── app/
 │   │   ├── core/
-│   │   │   ├── models/              # Interfaces de datos y clases TypeScript del modelo
-│   │   │   └── services/            # Servicios Angular de llamada a API (CommonService genérico)
+│   │   │   ├── models/                     # Interfaces y modelos TypeScript
+│   │   │   └── services/                   # Servicios HTTP (CommonService genérico con DELETE /{id})
+│   │   ├── guards/                         # LoginGuard
 │   │   ├── pages/
-│   │   │   ├── login/               # Vista de login (Formulario reactivo)
-│   │   │   └── resume/              # Panel principal y vistas CRUD
-│   │   │       ├── components/      # Componentes específicos (RegistrarVenta, Clientes, Empleados, etc.)
-│   │   │       └── resume-routing.module.ts # Enrutamiento interno del dashboard
-│   │   └── app.routes.ts            # Enrutamiento raíz y guardián de rutas (LoginGuard)
-│   ├── assets/                      # Imágenes, iconos y estilos globales
-│   └── __tests__/                   # 74 pruebas unitarias (Jasmine & Karma)
-├── angular.json                     # Configuración del CLI de Angular
-├── package.json                     # Scripts y dependencias del frontend (PrimeNG, RxJS)
-└── tsconfig.json                    # Opciones de compilación de TypeScript
+│   │   │   ├── login/                      # Vista de login
+│   │   │   └── resume/components/          # Clientes, Empleados, Productos, Home, RegistrarVenta
+│   │   └── app.routes.ts                   # Enrutamiento raíz
+│   └── __tests__/                          # 74 pruebas unitarias (Vitest 4)
+├── angular.json
+├── package.json
+├── tsconfig.json
+└── vitest.config.ts
 ```
 
 ---
 
 ## Ejecución de Tests
 
-El proyecto cuenta con un alto estándar de calidad, implementando pruebas en ambos extremos.
-
-### Ejecución de Pruebas en el Backend
-Para ejecutar las 98 pruebas unitarias del backend utilizando JUnit 5 y Mockito, corre el siguiente comando en la raíz del proyecto:
+### Backend (99 pruebas - JUnit 5 & Mockito)
 ```bash
 ./mvnw test
 ```
+*(En Windows PowerShell: `.\mvnw.cmd test`.)*
 
-### Ejecución de Pruebas en el Frontend (Headless)
-Para ejecutar las 74 pruebas unitarias del frontend utilizando Jasmine y Karma en un entorno headless (útil para integración continua), navega a la carpeta `/web` y corre:
+### Frontend (74 pruebas - Vitest 4)
+Desde `/web`:
 ```bash
-npm run test -- --watch=false --browsers=ChromeHeadless
+node -r ./tmp/fake-node-version.js node_modules/@angular/cli/bin/ng.js test --watch=false
 ```
+*(Con Node `>=24.15.0`, también puedes ejecutar directamente `npx ng test --watch=false`.)*
 
 ---
 
 ## Troubleshooting
 
-### 1. Error de Conexión a la Base de Datos (`Access denied for user...` o `Connection refused`)
-*   **Causa**: Las credenciales de MySQL especificadas en `application.yml` no coinciden con las de tu servidor MySQL local, o el servicio no está levantado.
-*   **Solución**: Abre [application.yml](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/src/main/resources/application.yml) y ajusta los campos `username` y `password` con los de tu MySQL local. Además, confirma que MySQL esté corriendo en el puerto 3306 (`services.msc` en Windows o `sudo systemctl status mysql` en Linux).
+### 1. Error de conexión a MySQL (`Access denied` o `Connection refused`)
+Verifica que MySQL esté corriendo en el puerto `3306` y que `DB_URL`, `DB_USER` y `DB_PASSWORD` (o los defaults de [application.yml](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/src/main/resources/application.yml)) coincidan con tu instancia.
 
-### 2. Error al instalar dependencias en `/web` (`npm ERR! code ERESOLVE`)
-*   **Causa**: Conflictos de dependencias entre la versión instalada de Node/npm y las versiones requeridas de Angular o PrimeNG.
-*   **Solución**: Instala las dependencias forzando la resolución de compatibilidad:
-    ```bash
-    npm install --legacy-peer-deps
-    ```
+### 2. Conflictos de versión de Node.js en `/web`
+Angular CLI `22.x` requiere Node.js `>=24.15.0`. Si trabajas con Node `22.x`, usa los scripts de `package.json` (que cargan `tmp/fake-node-version.js`) hasta actualizar el runtime local.
 
-### 3. Error en la codificación de caracteres al insertar datos con tildes o "ñ"
-*   **Causa**: La base de datos no fue creada con el charset correcto.
-*   **Solución**: Asegúrate de que tu base de datos esté configurada con UTF-8 ejecutando:
-    ```sql
-    ALTER DATABASE bd_ventas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-    ```
+### 3. Codificación de caracteres (tildes o "ñ")
+Asegúrate de que el esquema use UTF-8:
+```sql
+ALTER DATABASE bd_ventas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
 ---
 
-## Guía Rápida de Onboarding (Por dónde empezar a leer el código)
+## Guía Rápida de Onboarding
 
-Si estás ingresando al proyecto por primera vez, te recomendamos seguir este flujo de lectura:
+1.  **Dominio y Puertos**: Empieza en `src/main/kotlin/com/bykenyodarz/sistemasventasweb/domain/` para entender las entidades de negocio y contratos de persistencia.
+2.  **CRUD Genérico y REST**: Revisa `shared/entrypoints/AbstractGenericRestController.kt` (expone `/all`, `/{id}`, `/save`, `DELETE /{id}` y temporalmente `GET /delete/{id}` como `@Deprecated`) junto con `infrastructure/entrypoints/GlobalExceptionHandler.kt`.
+3.  **Observabilidad**: Revisa `aspect/GoldenSignalsAspect.kt` y `config/MetricsConfig.kt` para ver cómo se registran las métricas Golden Signals en cada petición.
+4.  **Servicios Frontend y Ventas**: Abre `web/src/app/core/services/common.service.ts` y luego `web/src/app/pages/resume/components/registrar-venta/registrar-venta.component.ts`.
+5.  **Referencia de Endpoints**: Consulta [docs/API_GUIDE.md](file:///c:/Users/minaj/Work/GitHub/Apps/sistemasventasweb/docs/API_GUIDE.md) para ver ejemplos JSON y `curl` de cada ruta.
 
-1.  **Entender el Modelo de Datos**: Comienza leyendo los archivos de entidad en el backend en `src/main/kotlin/com/bykenyodarz/sistemasventasweb/models/`. Aquí entenderás cómo interactúan las tablas de Clientes, Empleados, Productos y Ventas.
-2.  **Ver la Estructura Genérica del CRUD**: Inspecciona `GenericRestController.kt` y `GenericServiceImpl.kt` dentro de `shared/`. Te dará una idea clara de cómo se exponen y resuelven automáticamente los endpoints `/all`, `/{id}`, `/save` y `/delete/{id}` sin escribir controladores redundantes.
-3.  **Inspeccionar los Servicios Frontend**: Dirígete a `web/src/app/core/services/` y abre el archivo `common.service.ts` para ver cómo el frontend encapsula y hereda las llamadas HTTP a la API genérica del backend.
-4.  **Revisar el Flujo de la Venta**: Estudia el componente `RegistrarVentaComponent` en `web/src/app/pages/resume/components/registrar-venta/registrar-venta.component.ts`. Es la sección más compleja del sistema y abarca validaciones, llamadas a múltiples APIs y manejo del estado local del carrito.
+---
+
+## Cómo Contribuir
+
+1. Crea una rama nueva desde `main`: `git checkout -b feat/mi-mejora`.
+2. Realiza cambios pequeños y claros, manteniendo la separación de capas hexagonales en backend y servicios genéricos en frontend.
+3. Ejecuta las pruebas antes de subir tus cambios:
+   * Backend: `./mvnw test`
+   * Frontend: desde `/web`, `node -r ./tmp/fake-node-version.js node_modules/@angular/cli/bin/ng.js test --watch=false`
+4. Abre un Pull Request explicando **qué** cambiaste y **por qué**.

@@ -10,6 +10,12 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
+/**
+ * Controlador REST para gestionar empleados en `/api/empleados`.
+ *
+ * Hereda el CRUD base de [AbstractGenericRestController] y expone la validación de acceso
+ * por usuario y DNI utilizada en la pantalla de login.
+ */
 @RestController
 @CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/empleados")
@@ -40,6 +46,13 @@ class EmpleadoRestController(
     }
 ) {
 
+    /**
+     * Valida si existe un empleado registrado con el usuario y DNI indicados.
+     *
+     * @param user Nombre de usuario del empleado.
+     * @param dni Documento de identidad usado como clave básica de acceso.
+     * @return `200 OK` con el [EmpleadoResponse], o `404 Not Found` si no coincide.
+     */
     @GetMapping("/validar/{user}/{dni}")
     fun validarEmpleado(@PathVariable user: String, @PathVariable dni: String): ResponseEntity<*> {
         return when (val empleado = empleadoServiceAPI.findEmpleadoByUserAndDni(user, dni)) {
