@@ -17,25 +17,28 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 class AuthControllerTest {
 
     private lateinit var empleadoRepository: EmpleadoRepository
+    private lateinit var passwordEncoder: BCryptPasswordEncoder
     private lateinit var jwtService: JwtService
     private lateinit var controller: AuthController
 
     @BeforeEach
     fun setUp() {
         empleadoRepository = mock(EmpleadoRepository::class.java)
+        passwordEncoder = BCryptPasswordEncoder()
         jwtService = JwtService(
-            "d16a249613a9969aca19846263698f0223eeccf0e64bd62284bac665671fcb17",
+            "test-only-signing-key-with-at-least-32-bytes-length",
             86_400_000L
         )
-        controller = AuthController(empleadoRepository, BCryptPasswordEncoder(), jwtService)
+        controller = AuthController(empleadoRepository, passwordEncoder, jwtService)
     }
 
     @Test
     fun `login exitoso responde 200 OK con Bearer JWT`() {
-        val empleado = Empleado(idEmpleado = 1, dni = "123", nombres = "Pedro", user = "emp01")
-        `when`(empleadoRepository.findEmpleadoByUserAndDni("emp01", "123")).thenReturn(empleado)
+        val hash = passwordEncoder.encode("miClaveSegura")
+        val empleado = Empleado(idEmpleado = 1, dni = "123", nombres = "Pedro", user = "emp01", passwordHash = hash)
+        `when`(empleadoRepository.findByUser("emp01")).thenReturn(empleado)
 
-        val response = controller.login(LoginRequest("emp01", "123"))
+        val response = controller.login(LoginRequest("emp01", "miClaveSegura"))
 
         assertEquals(HttpStatus.OK, response.statusCode)
         val body = response.body as LoginResponse
@@ -45,10 +48,24 @@ class AuthControllerTest {
     }
 
     @Test
-    fun `login invalido responde 401 Unauthorized con ProblemDetail`() {
-        `when`(empleadoRepository.findEmpleadoByUserAndDni("emp01", "mal")).thenReturn(null)
+    fun `login con password incorrecto responde 401 Unauthorized con ProblemDetail`() {
+        val hash = passwordEncoder.encode("miClaveSegura")
+        val empleado = Empleado(idEmpleado = 1, dni = "123", nombres = "Pedro", user = "emp01", passwordHash = hash)
+        `when`(empleadoRepository.findByUser("emp01")).thenReturn(empleado)
 
-        val response = controller.login(LoginRequest("emp01", "mal"))
+        val response = controller.login(LoginRequest("emp01", "claveIncorrecta"))
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.statusCode)
+        val body = response.body as ProblemDetail
+        assertEquals("No autorizado", body.title)
+        assertEquals("Credenciales inválidas", body.detail)
+    }
+
+    @Test
+    fun `login con usuario inexistente responde 401 Unauthorized con ProblemDetail`() {
+        `when`(empleadoRepository.findByUser("desconocido")).thenReturn(null)
+
+        val response = controller.login(LoginRequest("desconocido", "123"))
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.statusCode)
         val body = response.body as ProblemDetail

@@ -18,4 +18,9 @@ class EmpleadoDataRepository(
         val optional = repository.findEmpleadoByUserAndDni(user, dni)
         return optional.map { data -> data.toDomain() }.orElse(null)
     }
+
+    override fun findByUser(user: String): Empleado? {
+        val optional = repository.findByUser(user)
+        return optional.map { data -> data.toDomain() }.orElse(null)
+    }
 }

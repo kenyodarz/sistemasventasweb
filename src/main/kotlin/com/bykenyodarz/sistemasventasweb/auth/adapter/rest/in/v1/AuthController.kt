@@ -24,7 +24,6 @@ import java.time.Instant
  * y verificación con [PasswordEncoder] (BCrypt).
  */
 @RestController
-@CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/auth")
 @Tag(name = "auth")
 class AuthController(
@@ -41,11 +40,10 @@ class AuthController(
      */
     @PostMapping("/login")
     fun login(@RequestBody @Valid request: LoginRequest): ResponseEntity<*> {
-        val empleado = empleadoRepository.findEmpleadoByUserAndDni(request.username, request.password)
-        val storedPassword = empleado?.dni
-        val matches = storedPassword != null && (
-            passwordEncoder.matches(request.password, passwordEncoder.encode(storedPassword))
-        )
+        val empleado = empleadoRepository.findByUser(request.username)
+        val storedHash = empleado?.passwordHash
+        val matches = !storedHash.isNullOrBlank() &&
+            passwordEncoder.matches(request.password, storedHash)
         if (empleado == null || !matches) {
             val problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.UNAUTHORIZED,

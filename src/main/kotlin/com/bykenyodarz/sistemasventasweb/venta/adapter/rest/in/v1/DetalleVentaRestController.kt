@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.*
  * Utiliza únicamente las operaciones CRUD heredadas de [AbstractGenericRestController].
  */
 @RestController
-@CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/detalle")
 @Tag(name = "detalle")
 class DetalleVentaRestController(

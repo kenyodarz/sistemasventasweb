@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.*
  * de serie correlativo y el registro atómico transaccional (`POST /api/ventas/registrar`).
  */
 @RestController
-@CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/ventas")
 @Tag(name = "venta")
 class VentasRestController(

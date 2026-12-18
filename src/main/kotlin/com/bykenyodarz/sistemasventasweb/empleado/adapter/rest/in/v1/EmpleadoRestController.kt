@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*
  * por usuario y DNI utilizada en la pantalla de login.
  */
 @RestController
-@CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/empleados")
 @Tag(name = "empleado")
 class EmpleadoRestController(

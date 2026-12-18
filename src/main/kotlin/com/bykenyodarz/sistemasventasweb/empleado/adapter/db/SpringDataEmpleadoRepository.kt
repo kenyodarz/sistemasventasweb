@@ -10,4 +10,7 @@ interface SpringDataEmpleadoRepository : JpaRepository<EmpleadoData, Int> {
 
     @Query(value = "select e from EmpleadoData e where e.user = ?1 and e.dni = ?2")
     fun findEmpleadoByUserAndDni(user: String, dni: String): Optional<EmpleadoData>
+
+    @Query(value = "select e from EmpleadoData e where e.user = ?1")
+    fun findByUser(user: String): Optional<EmpleadoData>
 }

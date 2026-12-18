@@ -102,9 +102,9 @@ class GoldenSignalsAspectTest {
         `when`(signature.declaringType).thenReturn(ClienteRestController::class.java)
         `when`(signature.name).thenReturn("findByDni")
         `when`(joinPoint.signature).thenReturn(signature)
-        `when`(joinPoint.proceed()).thenThrow(IllegalStateException("fallo de prueba"))
+        `when`(joinPoint.proceed()).thenThrow(RuntimeException("fallo de prueba"))
 
-        assertThrows(IllegalStateException::class.java) {
+        assertThrows(RuntimeException::class.java) {
             aspect.monitorGoldenSignals(joinPoint)
         }
 
@@ -113,7 +113,7 @@ class GoldenSignalsAspectTest {
             registry.get("http_requests_errors_total")
                 .tag("uri", "ClienteRestController")
                 .tag("method", "findByDni")
-                .tag("exception", "IllegalStateException")
+                .tag("exception", "RuntimeException")
                 .counter()
                 .count()
         )
@@ -134,5 +134,30 @@ class GoldenSignalsAspectTest {
                 .gauge()
                 .value()
         )
+    }
+
+    @Test
+    fun `registra trafico 400 sin incrementar errores 5xx ante IllegalArgumentException`() {
+        val joinPoint = mock(ProceedingJoinPoint::class.java)
+        val signature = mock(Signature::class.java)
+        `when`(signature.declaringType).thenReturn(ClienteRestController::class.java)
+        `when`(signature.name).thenReturn("findByDni")
+        `when`(joinPoint.signature).thenReturn(signature)
+        `when`(joinPoint.proceed()).thenThrow(IllegalArgumentException("stock insuficiente"))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            aspect.monitorGoldenSignals(joinPoint)
+        }
+
+        assertEquals(
+            1.0,
+            registry.get("http_requests_total")
+                .tag("uri", "ClienteRestController")
+                .tag("method", "findByDni")
+                .tag("status", "400")
+                .counter()
+                .count()
+        )
+        assertEquals(0.0, registry.find("http_requests_errors_total").counter()?.count() ?: 0.0)
     }
 }

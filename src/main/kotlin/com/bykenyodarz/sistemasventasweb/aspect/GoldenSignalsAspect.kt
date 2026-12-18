@@ -68,17 +68,23 @@ class GoldenSignalsAspect(private val registry: MeterRegistry) {
             }
             return result
         } catch (ex: Throwable) {
-            status = "500"
+            status = when (ex) {
+                is IllegalArgumentException -> "400"
+                is NoSuchElementException -> "404"
+                else -> "500"
+            }
             exceptionName = ex.javaClass.simpleName
-            
-            // 2. Errores (Conteo de fallos)
-            Counter.builder("http_requests_errors_total")
-                .description("Total number of errors encountered during requests")
-                .tag("uri", uri)
-                .tag("method", method)
-                .tag("exception", exceptionName)
-                .register(registry)
-                .increment()
+
+            // 2. Errores (Conteo de fallos) — solo errores 5xx de servidor
+            if (status == "500") {
+                Counter.builder("http_requests_errors_total")
+                    .description("Total number of errors encountered during requests")
+                    .tag("uri", uri)
+                    .tag("method", method)
+                    .tag("exception", exceptionName)
+                    .register(registry)
+                    .increment()
+            }
 
             throw ex
         } finally {

@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*
  * [AbstractGenericRestController] y añade la búsqueda por DNI.
  */
 @RestController
-@CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/clientes")
 @Tag(name = "clientes")
 class ClienteRestController(

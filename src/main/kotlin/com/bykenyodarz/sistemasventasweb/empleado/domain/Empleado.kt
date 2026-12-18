@@ -6,5 +6,6 @@ data class Empleado(
     var nombres: String? = null,
     var telefono: String? = null,
     var estado: String? = null,
-    var user: String? = null
+    var user: String? = null,
+    var passwordHash: String? = null
 )

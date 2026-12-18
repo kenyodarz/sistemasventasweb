@@ -9,7 +9,8 @@ fun EmpleadoData.toDomain(): Empleado {
         nombres = this.nombres,
         telefono = this.telefono,
         estado = this.estado,
-        user = this.user
+        user = this.user,
+        passwordHash = this.passwordHash
     )
 }
 
@@ -21,5 +22,6 @@ fun Empleado.toData(): EmpleadoData {
     data.telefono = this.telefono
     data.estado = this.estado
     data.user = this.user
+    data.passwordHash = this.passwordHash
     return data
 }

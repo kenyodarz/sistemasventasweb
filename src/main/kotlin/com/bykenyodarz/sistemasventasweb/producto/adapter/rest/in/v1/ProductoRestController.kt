@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.*
  * productos con stock disponible y descontar unidades vendidas.
  */
 @RestController
-@CrossOrigin(origins = ["*"], maxAge = 3600)
 @RequestMapping("/api/productos")
 @Tag(name = "producto")
 class ProductoRestController(

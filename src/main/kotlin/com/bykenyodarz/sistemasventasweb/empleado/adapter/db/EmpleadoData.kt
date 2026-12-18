@@ -28,4 +28,7 @@ class EmpleadoData {
 
     @Column(name = "User")
     var user: String? = null
+
+    @Column(name = "PasswordHash")
+    var passwordHash: String? = null
 }
