@@ -2,6 +2,7 @@ package com.bykenyodarz.sistemasventasweb.producto.adapter.rest.`in`.v1
 
 import com.bykenyodarz.sistemasventasweb.producto.port.`in`.ProductoServiceAPI
 import com.bykenyodarz.sistemasventasweb.producto.domain.Producto
+import com.bykenyodarz.sistemasventasweb.producto.adapter.rest.`in`.dto.ActualizarStockRequest
 import com.bykenyodarz.sistemasventasweb.producto.adapter.rest.`in`.dto.CreateProductoRequest
 import com.bykenyodarz.sistemasventasweb.producto.adapter.rest.`in`.dto.ProductoResponse
 import org.junit.jupiter.api.Assertions.*
@@ -181,6 +182,41 @@ class ProductoRestControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.statusCode)
         assertEquals("Producto inexistente o sin stock", response.body)
         verify(service).getById(1)
+        verify(service, never()).save(anyNonNullProducto())
+    }
+
+    @Test
+    fun `descontarStock responde 200 OK cuando hay stock suficiente`() {
+        val producto = Producto(idProducto = 1, nombres = "Mouse", stock = 5)
+        `when`(service.getById(1)).thenReturn(producto)
+        `when`(service.save(anyNonNullProducto())).thenAnswer { it.getArgument<Producto>(0) }
+
+        val response = controller.descontarStock(1, ActualizarStockRequest(cantidadDescontar = 3))
+
+        assertEquals(HttpStatus.OK, response.statusCode)
+        assertEquals(2, response.body?.stock)
+        verify(service).save(anyNonNullProducto())
+    }
+
+    @Test
+    fun `descontarStock lanza IllegalArgumentException si el stock resultante seria negativo`() {
+        val producto = Producto(idProducto = 1, nombres = "Mouse", stock = 5)
+        `when`(service.getById(1)).thenReturn(producto)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            controller.descontarStock(1, ActualizarStockRequest(cantidadDescontar = 6))
+        }
+        assertEquals(5, producto.stock)
+        verify(service, never()).save(anyNonNullProducto())
+    }
+
+    @Test
+    fun `descontarStock lanza NoSuchElementException si el producto no existe`() {
+        `when`(service.getById(99)).thenReturn(null)
+
+        assertThrows(NoSuchElementException::class.java) {
+            controller.descontarStock(99, ActualizarStockRequest(cantidadDescontar = 1))
+        }
         verify(service, never()).save(anyNonNullProducto())
     }
 
