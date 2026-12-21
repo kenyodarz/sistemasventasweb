@@ -163,21 +163,31 @@ export class RegistrarVentaComponent implements OnInit {
    * actualiza el stock físico de cada producto.
    */
   onGenerarVenta() {
-    let venta = new Venta();
-    let empleado: Empleado = this.token.obtenerUsuario();
-    venta.cliente = this.cliente;
-    venta.empleado = empleado;
-    venta.numeroSerie = this.numeroSerie;
-    venta.monto = this.total;
-    venta.estado = '1';
-    this.ventaService.save(venta).subscribe((venta: Venta) => {
-      this.agregarDetalleVente(venta);
-      this.messageService.add({
-        severity: 'success',
-        summary: '¡¡¡Exito!!!',
-        detail: `Guardado correctamente ${venta.numeroSerie}`,
-      });
-      this.router.navigateByUrl('home');
+    const empleado: Empleado = this.token.obtenerUsuario();
+    const payload = {
+      idCliente: this.cliente.idCliente,
+      idEmpleado: empleado.idEmpleado,
+      items: this.ventasNuevas.map((nv) => ({
+        idProducto: nv.idProducto.idProducto,
+        cantidad: nv.cantidad,
+      })),
+    };
+    this.ventaService.registrarVenta(payload).subscribe({
+      next: (res) => {
+        this.messageService.add({
+          severity: 'success',
+          summary: '¡¡¡Exito!!!',
+          detail: `Guardado correctamente ${res.venta.numeroSerie}`,
+        });
+        this.router.navigateByUrl('home');
+      },
+      error: (err) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: '¡¡¡Error!!!',
+          detail: err.error?.detail ?? err.error ?? 'No se pudo registrar la venta',
+        });
+      },
     });
   }
 

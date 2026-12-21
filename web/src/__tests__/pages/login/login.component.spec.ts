@@ -18,7 +18,7 @@ describe('LoginComponent', () => {
 
     beforeEach(async () => {
         empleadoServiceMock = {
-            validarEmpleado: vi.fn().mockName("EmpleadoService.validarEmpleado")
+            login: vi.fn().mockName("EmpleadoService.login")
         };
         routerMock = {
             navigate: vi.fn().mockName("Router.navigate")
@@ -73,15 +73,15 @@ describe('LoginComponent', () => {
     });
 
     it('should successfully login and redirect on onSubmit success', () => {
-        const mockEmpleado = { nombres: 'Juan Perez', user: 'juan1' } as any;
-        empleadoServiceMock.validarEmpleado.mockReturnValue(of(mockEmpleado));
+        const mockResp = { token: 'jwt-abc', type: 'Bearer', username: 'juan1', expiresInMs: 86400000 };
+        empleadoServiceMock.login.mockReturnValue(of(mockResp));
 
         component.loginForm.setValue({ username: 'juan1', password: '123' });
         component.onSubmit();
 
-        expect(empleadoServiceMock.validarEmpleado).toHaveBeenCalledWith({ username: 'juan1', password: '123' });
-        expect(tokenStorageMock.guardarToken).toHaveBeenCalledWith('Juan Perez');
-        expect(tokenStorageMock.guardarUsuario).toHaveBeenCalledWith(mockEmpleado);
+        expect(empleadoServiceMock.login).toHaveBeenCalledWith({ username: 'juan1', password: '123' });
+        expect(tokenStorageMock.guardarToken).toHaveBeenCalledWith('jwt-abc');
+        expect(tokenStorageMock.guardarUsuario).toHaveBeenCalledWith({ user: 'juan1', nombres: 'juan1' });
         expect(component.isLoggedIn).toBe(true);
         expect(component.isLoginFailed).toBe(false);
         expect(messageServiceMock.add).toHaveBeenCalled();
@@ -89,13 +89,13 @@ describe('LoginComponent', () => {
     });
 
     it('should set error details and show error toast on onSubmit failure', () => {
-        const mockError = { error: 'Credenciales inválidas' };
-        empleadoServiceMock.validarEmpleado.mockReturnValue(throwError(() => mockError));
+        const mockError = { error: { detail: 'Credenciales inválidas' } };
+        empleadoServiceMock.login.mockReturnValue(throwError(() => mockError));
 
         component.loginForm.setValue({ username: 'juan1', password: '123' });
         component.onSubmit();
 
-        expect(empleadoServiceMock.validarEmpleado).toHaveBeenCalled();
+        expect(empleadoServiceMock.login).toHaveBeenCalled();
         expect(tokenStorageMock.guardarToken).not.toHaveBeenCalled();
         expect(component.isLoggedIn).toBe(false);
         expect(component.isLoginFailed).toBe(true);

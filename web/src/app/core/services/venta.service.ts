@@ -9,9 +9,20 @@ import { API_URL } from "src/environments/environment";
 import { Venta } from "src/app/core/models/venta";
 import { Observable } from 'rxjs';
 
+export interface RegistrarVentaPayload {
+  idCliente: number;
+  idEmpleado: number;
+  items: { idProducto: number; cantidad: number }[];
+}
+
+export interface RegistrarVentaResponse {
+  venta: Venta;
+  detalles: any[];
+}
+
 /**
  * Servicio Angular para comunicarse con `/api/ventas`.
- * Hereda el CRUD básico de {@link CommonService} y permite solicitar el número de serie.
+ * Hereda el CRUD básico de {@link CommonService}, solicita serie y registra ventas atómicas.
  */
 @Injectable({
   providedIn: 'root',
@@ -26,5 +37,12 @@ export class VentaService extends CommonService<Venta, number>{
    */
   obtenerSerie():Observable<any>{
     return this.http.get<any>(`${this.URL_API}/serie`)
+  }
+
+  /**
+   * Registra cabecera, detalles y descuento de stock en una única transacción (`POST /api/ventas/registrar`).
+   */
+  registrarVenta(payload: RegistrarVentaPayload): Observable<RegistrarVentaResponse> {
+    return this.http.post<RegistrarVentaResponse>(`${this.URL_API}/registrar`, payload);
   }
 }

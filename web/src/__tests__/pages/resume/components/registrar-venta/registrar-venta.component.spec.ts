@@ -39,7 +39,7 @@ describe('RegistrarVentaComponent', () => {
         };
         ventaServiceMock = {
             obtenerSerie: vi.fn().mockName("VentaService.obtenerSerie"),
-            save: vi.fn().mockName("VentaService.save")
+            registrarVenta: vi.fn().mockName("VentaService.registrarVenta")
         };
         detalleVentaServiceMock = {
             save: vi.fn().mockName("DetalleVentaService.save")
@@ -175,7 +175,7 @@ describe('RegistrarVentaComponent', () => {
         expect(component.total).toBe(50.0);
     });
 
-    it('should generate sale, save details, and update stock successfully', () => {
+    it('should register sale atomically via POST /api/ventas/registrar', () => {
         const mockEmpleado = { idEmpleado: 1, nombres: 'Emp 1' };
         tokenStorageMock.obtenerUsuario.mockReturnValue(mockEmpleado);
 
@@ -184,8 +184,6 @@ describe('RegistrarVentaComponent', () => {
         component.total = 150.0;
 
         const mockVenta = { idVenta: 5, numeroSerie: '00000005', monto: 150.0, estado: '1' } as any as Venta;
-        ventaServiceMock.save.mockReturnValue(of(mockVenta));
-
         const mockProducto = { idProducto: 2, nombres: 'Keyboard' } as any as Producto;
         const mockNuevaVenta = {
             id: 2,
@@ -197,22 +195,16 @@ describe('RegistrarVentaComponent', () => {
         } as any as NuevaVenta;
         component.ventasNuevas = [mockNuevaVenta];
 
-        const mockDetalleVenta = {
-            idDetalleVenta: 10,
-            cantidad: 1,
-            precioVenta: 150.0,
-            producto: mockProducto,
-            venta: mockVenta
-        } as any as DetalleVenta;
-        detalleVentaServiceMock.save.mockReturnValue(of(mockDetalleVenta));
-        productoServiceMock.actualizarStock.mockReturnValue(of(mockProducto));
+        ventaServiceMock.registrarVenta.mockReturnValue(of({ venta: mockVenta, detalles: [] }));
 
         component.onGenerarVenta();
 
-        expect(ventaServiceMock.save).toHaveBeenCalled();
-        expect(detalleVentaServiceMock.save).toHaveBeenCalled();
-        expect(productoServiceMock.actualizarStock).toHaveBeenCalledWith(2, 1);
-        expect(messageServiceMock.add).toHaveBeenCalledTimes(2); // Venta success toast + stock update toast
+        expect(ventaServiceMock.registrarVenta).toHaveBeenCalledWith({
+            idCliente: 1,
+            idEmpleado: 1,
+            items: [{ idProducto: 2, cantidad: 1 }]
+        });
+        expect(messageServiceMock.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
         expect(routerMock.navigateByUrl).toHaveBeenCalledWith('home');
     });
 });

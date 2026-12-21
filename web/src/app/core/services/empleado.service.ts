@@ -9,9 +9,16 @@ import { API_URL } from "src/environments/environment";
 import { Empleado } from "src/app/core/models/empleado";
 import { Observable } from 'rxjs';
 
+export interface LoginResponse {
+  token: string;
+  type: string;
+  username: string;
+  expiresInMs: number;
+}
+
 /**
- * Servicio Angular para comunicarse con `/api/empleados`.
- * Hereda el CRUD básico de {@link CommonService} y añade la validación de login.
+ * Servicio Angular para comunicarse con `/api/empleados` y `/api/auth/login`.
+ * Hereda el CRUD básico de {@link CommonService}.
  */
 @Injectable({
   providedIn: 'root',
@@ -19,6 +26,14 @@ import { Observable } from 'rxjs';
 export class EmpleadoService extends CommonService<Empleado, number>{
   protected URL_API: string = `${API_URL}/empleados`;
   constructor(protected http: HttpClient) { super(http); }
+
+  /**
+   * Autentica al empleado contra `POST /api/auth/login` y devuelve el JWT Bearer.
+   * @param credenciales Objeto con `username` y `password`.
+   */
+  login(credenciales: { username: string; password: string }): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${API_URL}/auth/login`, credenciales);
+  }
 
   /**
    * Valida las credenciales de inicio de sesión (`GET /api/empleados/validar/{user}/{dni}`).

@@ -45,21 +45,21 @@ export class LoginComponent implements OnInit {
   }
 
   onSubmit() {
-    this.empleadoService.validarEmpleado(this.loginForm.value).subscribe({
+    this.empleadoService.login(this.loginForm.value).subscribe({
       next: (data) => {
-        this.tokenStorage.guardarToken(data.nombres);
-        this.tokenStorage.guardarUsuario(data);
+        this.tokenStorage.guardarToken(data.token);
+        this.tokenStorage.guardarUsuario({ user: data.username, nombres: data.username });
         this.isLoginFailed = false;
         this.isLoggedIn = true;
         this.notificationService.add({
           severity: 'success',
           summary: '¡¡¡Correcto!!!',
-          detail: `Bienvenido ${data.nombres}`,
+          detail: `Bienvenido ${data.username}`,
         });
         this.router.navigate(['/resume']);
       },
       error: (err) => {
-        this.errorMessage = err.error;
+        this.errorMessage = err.error?.detail ?? err.error ?? 'Credenciales inválidas';
         this.isLoginFailed = true;
         this.notificationService.add({
           severity: 'error',

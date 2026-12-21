@@ -32,10 +32,15 @@ export class ProductoService extends CommonService<Producto, number> {
   }
 
   /**
+   * Descuenta unidades del stock usando el endpoint semántico `PATCH /api/productos/{id}/stock`.
+   */
+  descontarStock(id: number, cantidadDescontar: number): Observable<Producto> {
+    return this.http.patch<Producto>(`${this.URL_API}/${id}/stock`, { cantidadDescontar });
+  }
+
+  /**
    * Descuenta unidades del stock de un producto (`GET /api/productos/actualizar/{id}/{cantidad}`).
-   * @param id Identificador del producto a actualizar.
-   * @param cantidad Unidades vendidas a restar del stock actual.
-   * @returns Observable con el producto actualizado.
+   * @deprecated Usar {@link descontarStock}.
    */
   actualizarStock(id: number, cantidad: number): Observable<Producto> {
     return this.http.get<Producto>(`${this.URL_API}/actualizar/${id}/${cantidad}`)
