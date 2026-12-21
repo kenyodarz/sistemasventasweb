@@ -4,7 +4,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { ClientesComponent } from 'src/app/pages/resume/components/clientes/clientes.component';
 import { ClienteService } from 'src/app/core/services/cliente.service';
-import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
+import { NotificationService } from 'src/app/shared/ui/notification.service';
+import { ConfirmOptions, ConfirmService } from 'src/app/shared/ui/confirm.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Cliente } from 'src/app/core/models/cliente';
 
@@ -48,8 +49,8 @@ describe('ClientesComponent', () => {
             .overrideComponent(ClientesComponent, {
             set: {
                 providers: [
-                    { provide: MessageService, useValue: messageServiceMock },
-                    { provide: ConfirmationService, useValue: confirmationServiceMock }
+                    { provide: NotificationService, useValue: messageServiceMock },
+                    { provide: ConfirmService, useValue: confirmationServiceMock }
                 ]
             }
         })
@@ -152,7 +153,7 @@ describe('ClientesComponent', () => {
         component.clientes = [selected];
         component.selectedCliente = selected;
 
-        confirmationServiceMock.confirm.mockImplementation((config: Confirmation) => {
+        confirmationServiceMock.confirm.mockImplementation((config: ConfirmOptions) => {
             if (config.accept) {
                 config.accept();
             }

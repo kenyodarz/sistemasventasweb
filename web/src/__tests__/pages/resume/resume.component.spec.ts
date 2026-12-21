@@ -2,9 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ResumeComponent } from 'src/app/pages/resume/resume.component';
 import { TokenStorageService } from 'src/app/core/services/token-storage.service';
-import { MenubarModule } from 'primeng/menubar';
-import { MenuModule } from 'primeng/menu';
-import { ButtonModule } from 'primeng/button';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 describe('ResumeComponent', () => {
@@ -27,9 +24,6 @@ describe('ResumeComponent', () => {
         await TestBed.configureTestingModule({
             imports: [
                 RouterTestingModule,
-                MenubarModule,
-                MenuModule,
-                ButtonModule,
                 NoopAnimationsModule,
                 ResumeComponent
             ],
@@ -63,7 +57,7 @@ describe('ResumeComponent', () => {
     it('should call loginOut when menu command Cerrar Sesión is triggered', () => {
         const logoutItem = component.items[4];
         expect(logoutItem.command).toBeDefined();
-        logoutItem.command({ item: logoutItem });
+        logoutItem.command();
         expect(tokenStorageMock.signOut).toHaveBeenCalled();
     });
 });

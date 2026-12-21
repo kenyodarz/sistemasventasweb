@@ -9,16 +9,9 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 
-// PrimeNG
-import { ConfirmationService, MessageService } from 'primeng/api';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToastModule } from 'primeng/toast';
-import { TableModule } from 'primeng/table';
-import { InputTextModule } from 'primeng/inputtext';
-import { ButtonModule } from 'primeng/button';
-import { InputNumberModule } from 'primeng/inputnumber';
-import { CardModule } from 'primeng/card';
-import { MessageModule } from 'primeng/message';
+// Servicios UI propios (100% MIT / Tailwind)
+import { NotificationService } from 'src/app/shared/ui/notification.service';
+import { ConfirmService } from 'src/app/shared/ui/confirm.service';
 
 // Servicios
 import { ProductoService } from 'src/app/core/services/producto.service';
@@ -29,19 +22,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-productos',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    FormsModule,
-    ToastModule,
-    ConfirmDialogModule,
-    TableModule,
-    InputTextModule,
-    ButtonModule,
-    InputNumberModule,
-    CardModule,
-    MessageModule,
-  ],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './productos.component.html',
   styleUrls: ['./productos.component.css'],
 })
@@ -55,8 +36,8 @@ export class ProductosComponent implements OnInit {
     private readonly productoService: ProductoService,
     private readonly router: Router,
     private readonly fb: FormBuilder,
-    private readonly messageService: MessageService,
-    private readonly confirmationService: ConfirmationService
+    private readonly messageService: NotificationService,
+    private readonly confirmationService: ConfirmService
   ) {}
 
   ngOnInit(): void {

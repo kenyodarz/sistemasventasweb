@@ -8,30 +8,14 @@ import {
   FormsModule,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-
-
-/* PrimeNG */
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
-import { InputTextModule } from 'primeng/inputtext';
-import { PasswordModule } from 'primeng/password';
-import { ButtonModule } from 'primeng/button';
-
-/* Servicios */
+import { NotificationService } from 'src/app/shared/ui/notification.service';
 import { EmpleadoService } from 'src/app/core/services/empleado.service';
 import { TokenStorageService } from 'src/app/core/services/token-storage.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    ToastModule,
-    InputTextModule,
-    PasswordModule,
-    ButtonModule
-],
+  imports: [FormsModule, ReactiveFormsModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
 })
@@ -47,7 +31,7 @@ export class LoginComponent implements OnInit {
     private readonly router: Router,
     private readonly tokenStorage: TokenStorageService,
     private readonly fb: FormBuilder,
-    private readonly messageService: MessageService
+    private readonly notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -67,7 +51,7 @@ export class LoginComponent implements OnInit {
         this.tokenStorage.guardarUsuario(data);
         this.isLoginFailed = false;
         this.isLoggedIn = true;
-        this.messageService.add({
+        this.notificationService.add({
           severity: 'success',
           summary: '¡¡¡Correcto!!!',
           detail: `Bienvenido ${data.nombres}`,
@@ -77,12 +61,12 @@ export class LoginComponent implements OnInit {
       error: (err) => {
         this.errorMessage = err.error;
         this.isLoginFailed = true;
-        this.messageService.add({
+        this.notificationService.add({
           severity: 'error',
           summary: 'Login failed:',
           detail: this.errorMessage,
         });
-      }
+      },
     });
   }
 }

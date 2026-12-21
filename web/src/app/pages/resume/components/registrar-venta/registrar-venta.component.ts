@@ -7,16 +7,9 @@ import {
   UntypedFormBuilder,
 } from '@angular/forms';
 
-// PrimeNG
-import { CardModule } from 'primeng/card';
-import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ConfirmationService, MessageService } from 'primeng/api';
-import { InputTextModule } from 'primeng/inputtext';
-import { ButtonModule } from 'primeng/button';
-import { TableModule } from 'primeng/table';
-import { InputNumberModule } from 'primeng/inputnumber';
-import { ChipModule } from 'primeng/chip';
+// Servicios UI propios (100% MIT / Tailwind)
+import { NotificationService } from 'src/app/shared/ui/notification.service';
+import { ConfirmService } from 'src/app/shared/ui/confirm.service';
 
 // Servicios
 import { ClienteService } from 'src/app/core/services/cliente.service';
@@ -38,20 +31,7 @@ import { NuevaVenta } from 'src/app/core/models/nueva-venta';
   standalone: true,
   templateUrl: './registrar-venta.component.html',
   styleUrls: ['./registrar-venta.component.css'],
-  imports: [
-    RouterModule,
-    FormsModule,
-    ReactiveFormsModule,
-    ToastModule,
-    ConfirmDialogModule,
-    InputTextModule,
-    ButtonModule,
-    TableModule,
-    CardModule,
-    InputNumberModule,
-    ChipModule
-],
-  providers: [ConfirmationService, MessageService],
+  imports: [RouterModule, FormsModule, ReactiveFormsModule],
 })
 export class RegistrarVentaComponent implements OnInit {
   cliente: Cliente = null;
@@ -71,8 +51,8 @@ export class RegistrarVentaComponent implements OnInit {
     private readonly detalleVentaService: DetalleVentaService,
     private readonly router: Router,
     private readonly fb: UntypedFormBuilder,
-    private readonly messageService: MessageService,
-    private readonly confirmationService: ConfirmationService,
+    private readonly messageService: NotificationService,
+    private readonly confirmationService: ConfirmService,
     private readonly token: TokenStorageService
   ) {}
 

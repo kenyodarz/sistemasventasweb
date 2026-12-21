@@ -1,252 +1,133 @@
-<div class="d-flex">
-  <div class="sm-5">
-    <p-card>
-      <div class="fluid grid">
-        <div class="field col-12 grid">
-          <div class="col-12 mb-2">
-            <p-chip label="Datos Cliente" icon="pi pi-user"></p-chip>
-          </div>
-          <div class="col-5">
-            <div class="fluid">
-              <div class="p-inputgroup">
-                <span class="p-inputgroup-addon"
-                  ><i class="pi pi-angle-right"></i
-                ></span>
-                <input
-                  type="text"
-                  [(ngModel)]="dni"
-                  (ngModelChange)="buscarClientePorDNI($event)"
-                  pInputText
-                  placeholder="Codigo"
-                />
-                <button
-                  class="p-inputgroup-addon"
-                  (click)="buscarClientePorDNI(dni)"
-                >
-                  <i class="pi pi-search"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div class="col-7">
-            <div class="fluid">
-              <div class="field">
-                <input
-                  id="firstname1"
-                  [(ngModel)]="nombreCliente"
-                  type="text"
-                  readonly
-                  pInputText
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="field col-12 grid">
-          <div class="col-12 mb-2">
-            <p-chip label="Datos Producto" icon="pi pi-briefcase"></p-chip>
-          </div>
-          <div class="col-5">
-            <div class="fluid">
-              <div class="p-inputgroup">
-                <span class="p-inputgroup-addon"
-                  ><i class="pi pi-angle-right"></i
-                ></span>
-                <input
-                  type="text"
-                  pKeyFilter="int"
-                  [(ngModel)]="idProducto"
-                  pInputText
-                  (ngModelChange)="obtenerProducto($event)"
-                  placeholder="Codigo"
-                />
-                <button
-                  (click)="obtenerProducto(idProducto)"
-                  class="p-inputgroup-addon"
-                >
-                  <i class="pi pi-search"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div class="col-7">
-            <div class="fluid">
-              <div class="field">
-                <input
-                  id="producto"
-                  type="text"
-                  readonly
-                  [(ngModel)]="producto.nombres"
-                  pInputText
-                />
-              </div>
-            </div>
-          </div>
-          <div class="col-5">
-            <div class="fluid">
-              <div class="p-inputgroup">
-                <span class="p-inputgroup-addon">$</span>
-                <input
-                  type="text"
-                  [(ngModel)]="producto.precio"
-                  pInputText
-                  placeholder="Valor"
-                  readonly
-                />
-                <span class="p-inputgroup-addon">.00</span>
-              </div>
-            </div>
-          </div>
-          <div class="col-3">
-            <div class="fluid">
-              <div class="field">
-                <p-inputNumber
-                  mode="decimal"
-                  [showButtons]="true"
-                  inputId="minmax-buttons"
-                  [(ngModel)]="cantidadProducto"
-                  [min]="1"
-                  [max]="producto.stock"
-                  id="cantidad"
-                >
-                </p-inputNumber>
-              </div>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="fluid">
-              <div class="p-inputgroup">
-                <span class="p-inputgroup-addon">
-                  <i class="pi pi-tag"></i>
-                </span>
-                <input
-                  type="text"
-                  [(ngModel)]="producto.stock"
-                  pInputText
-                  placeholder="Stock"
-                  readonly
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="field col-12 grid">
-          <div class="col-6">
-            <div class="fluid">
-              <button
-                pButton
-                pRipple
-                icon="pi pi-shopping-cart"
-                [disabled]="idProducto == null && dni == ''"
-                type="button"
-                label="Agregar Producto"
-                (click)="onAgregarProducto()"
-                class="p-button-outlined"
-              ></button>
-            </div>
-          </div>
-        </div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Panel Izquierdo: Búsqueda de Cliente y Producto -->
+  <div class="lg:col-span-5 space-y-6">
+    <!-- Datos Cliente -->
+    <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200 space-y-3">
+      <h2 class="text-base font-semibold text-slate-900">Datos del Cliente</h2>
+      <div class="flex gap-2">
+        <input
+          type="text"
+          placeholder="DNI del cliente"
+          [(ngModel)]="dni"
+          class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        />
+        <button
+          type="button"
+          (click)="buscarClientePorDNI(dni)"
+          class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 cursor-pointer"
+        >
+          Buscar
+        </button>
       </div>
-    </p-card>
+      @if (nombreCliente) {
+        <div class="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 border border-emerald-200">
+          Cliente: <strong>{{ nombreCliente }}</strong>
+        </div>
+      }
+    </div>
+
+    <!-- Datos Producto -->
+    <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200 space-y-3">
+      <h2 class="text-base font-semibold text-slate-900">Datos del Producto</h2>
+      <div class="flex gap-2">
+        <input
+          type="number"
+          placeholder="ID del producto"
+          [(ngModel)]="idProducto"
+          class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        />
+        <button
+          type="button"
+          (click)="obtenerProducto(idProducto)"
+          class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 cursor-pointer"
+        >
+          Buscar
+        </button>
+      </div>
+      @if (producto.idProducto) {
+        <div class="rounded-lg bg-slate-50 p-3 text-sm text-slate-700 border border-slate-200 space-y-1">
+          <div class="font-semibold text-slate-900">{{ producto.nombres }}</div>
+          <div class="flex justify-between text-xs">
+            <span>Precio: <strong>${{ producto.precio }}</strong></span>
+            <span>Stock: <strong>{{ producto.stock }}</strong></span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="cantidad" class="text-sm text-slate-700">Cantidad:</label>
+          <input
+            id="cantidad"
+            type="number"
+            min="1"
+            [max]="producto.stock ?? 1"
+            [(ngModel)]="cantidadProducto"
+            class="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <button
+            type="button"
+            (click)="onAgregarProducto()"
+            class="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 cursor-pointer"
+          >
+            Agregar
+          </button>
+        </div>
+      }
+    </div>
   </div>
-  <div class="sm-7">
-    <p-card>
-      <div class="fluid">
-        <div class="field grid">
-          <label for="numeroSerie" class="col-12 mb-2 md-3 mb-md-0"
-            >Numero Serie:
-          </label>
-          <div class="col-12 md-9">
-            <input
-              id="numeroSerie"
-              [(ngModel)]="numeroSerie"
-              readonly
-              type="text"
-              pInputText
-              class="p-text-right p-text-bold"
-            />
-          </div>
-        </div>
+
+  <!-- Panel Derecho: Detalle de Venta -->
+  <div class="lg:col-span-7 rounded-xl bg-white p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-slate-900">Detalle de Venta</h2>
+        <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-mono font-semibold text-indigo-700">
+          Serie: {{ numeroSerie || '--------' }}
+        </span>
       </div>
-      <p-table
-        [value]="ventasNuevas"
-        #dt
-        [paginator]="true"
-        dataKey="idCliente"
-        [rows]="10"
-        [globalFilterFields]="['']"
-        [resizableColumns]="true" 
-        columnResizeMode="expand" 
-        [tableStyle]="{ 'min-width': '50rem' }"
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5">Producto</th>
+              <th class="px-3 py-2.5">Precio</th>
+              <th class="px-3 py-2.5">Cant.</th>
+              <th class="px-3 py-2.5">Subtotal</th>
+              <th class="px-3 py-2.5 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (item of ventasNuevas; track item.id) {
+              <tr>
+                <td class="px-3 py-2.5 font-medium text-slate-900">{{ item.descriptionP }}</td>
+                <td class="px-3 py-2.5 text-slate-700">${{ item.precio }}</td>
+                <td class="px-3 py-2.5 text-slate-700">{{ item.cantidad }}</td>
+                <td class="px-3 py-2.5 font-semibold text-slate-900">${{ item.subtotal }}</td>
+                <td class="px-3 py-2.5 text-right">
+                  <button type="button" (click)="onEliminar(item)" class="rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer">
+                    Quitar
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="px-3 py-8 text-center text-slate-400">Agrega productos para iniciar la venta.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between border-t border-slate-200 pt-4">
+      <div class="text-lg font-bold text-slate-900">Total: ${{ total }}</div>
+      <button
+        type="button"
+        (click)="onGenerarVenta()"
+        [disabled]="ventasNuevas.length === 0 || !cliente"
+        class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
       >
-        <ng-template pTemplate="caption"></ng-template>
-        <ng-template pTemplate="header">
-          <tr>
-            <th>Nro</th>
-            <th>Codigo</th>
-            <th>Descripcion</th>
-            <th>Precio</th>
-            <th>Cantidad</th>
-            <th>Subtotal</th>
-            <th>Acciones</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-rowIndex="rowIndex" let-ventaNueva>
-          <tr>
-            <td>{{ rowIndex + 1 }}</td>
-            <td>{{ ventaNueva.id }}</td>
-            <td>{{ ventaNueva.descriptionP }}</td>
-            <td>{{ ventaNueva.precio }}</td>
-            <td>{{ ventaNueva.cantidad }}</td>
-            <td>{{ ventaNueva.subtotal }}</td>
-            <td>
-              <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-trash"
-                class="p-button-rounded p-button-danger p-button-text"
-                styleClass="p-button-sm"
-                (click)="onEliminar(ventaNueva)"
-              ></button>
-            </td>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="summary">
-          <div class="field grid jc-end">
-            <button
-              pButton
-              pRipple
-              type="button"
-              label="Generar Venta"
-              (click)="onGenerarVenta()"
-              [disabled]="total === 0 || cliente === null"
-              class="p-button-outlined p-button-success"
-            ></button>
-            <button
-              pButton
-              pRipple
-              type="button"
-              label="Cancelar"
-              class="button-outlined ml-1 button-danger"
-            ></button>
-            <p-inputNumber
-              [(ngModel)]="total"
-              disabled
-              class="ml-1 inputtext-lg"
-              inputId="locale-us"
-              mode="currency"
-              locale="en-US"
-              placeholder="Total"
-              [minFractionDigits]="2"
-              inputId="currency-us"
-              currency="USD"
-              inputStyleClass="p-text-right p-text-bold"
-            >
-            </p-inputNumber>
-          </div>
-        </ng-template>
-      </p-table>
-    </p-card>
+        Generar Venta
+      </button>
+    </div>
   </div>
 </div>

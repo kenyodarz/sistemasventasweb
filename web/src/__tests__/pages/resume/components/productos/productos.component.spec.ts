@@ -4,7 +4,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { ProductosComponent } from 'src/app/pages/resume/components/productos/productos.component';
 import { ProductoService } from 'src/app/core/services/producto.service';
-import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
+import { NotificationService } from 'src/app/shared/ui/notification.service';
+import { ConfirmOptions, ConfirmService } from 'src/app/shared/ui/confirm.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Producto } from 'src/app/core/models/producto';
 
@@ -43,8 +44,8 @@ describe('ProductosComponent', () => {
             providers: [
                 { provide: ProductoService, useValue: productoServiceMock },
                 { provide: Router, useValue: routerMock },
-                { provide: MessageService, useValue: messageServiceMock },
-                { provide: ConfirmationService, useValue: confirmationServiceMock }
+                { provide: NotificationService, useValue: messageServiceMock },
+                { provide: ConfirmService, useValue: confirmationServiceMock }
             ]
         }).compileComponents();
 
@@ -145,7 +146,7 @@ describe('ProductosComponent', () => {
         component.productos = [selected];
         component.selectedProducto = selected;
 
-        confirmationServiceMock.confirm.mockImplementation((config: Confirmation) => {
+        confirmationServiceMock.confirm.mockImplementation((config: ConfirmOptions) => {
             if (config.accept) {
                 config.accept();
             }

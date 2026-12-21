@@ -4,7 +4,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { EmpleadoComponent } from 'src/app/pages/resume/components/empleado/empleado.component';
 import { EmpleadoService } from 'src/app/core/services/empleado.service';
-import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
+import { NotificationService } from 'src/app/shared/ui/notification.service';
+import { ConfirmOptions, ConfirmService } from 'src/app/shared/ui/confirm.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Empleado } from 'src/app/core/models/empleado';
 
@@ -48,8 +49,8 @@ describe('EmpleadoComponent', () => {
             .overrideComponent(EmpleadoComponent, {
             set: {
                 providers: [
-                    { provide: MessageService, useValue: messageServiceMock },
-                    { provide: ConfirmationService, useValue: confirmationServiceMock }
+                    { provide: NotificationService, useValue: messageServiceMock },
+                    { provide: ConfirmService, useValue: confirmationServiceMock }
                 ]
             }
         })
@@ -141,7 +142,7 @@ describe('EmpleadoComponent', () => {
         component.empleados = [selected];
         component.seledtedEmpleado = selected;
 
-        confirmationServiceMock.confirm.mockImplementation((config: Confirmation) => {
+        confirmationServiceMock.confirm.mockImplementation((config: ConfirmOptions) => {
             if (config.accept) {
                 config.accept();
             }

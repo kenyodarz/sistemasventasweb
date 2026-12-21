@@ -1,38 +1,45 @@
-<nav>
-  <input type="checkbox" id="check" />
-  <label for="check" class="checkbtn">
-    <i class="pi pi-bars"></i>
-  </label>
-  <label class="logo">Ventas</label>
-  <ul>
-    <li>
-      <a [routerLink]="['/resume/home']" routerLinkActive="active">Home</a>
-    </li>
-    <li>
-      <a [routerLink]="['productos']" routerLinkActive="active">Producto</a>
-    </li>
-    <li>
-      <a [routerLink]="['empleado']" routerLinkActive="active">Empleado</a>
-    </li>
-    <li><a [routerLink]="['clientes']" routerLinkActive="active">Cliente</a></li>
-    <li>
-      <a [routerLink]="['ventas']" routerLinkActive="active">Nueva Venta</a>
-    </li>
-    <li>
-      <p-button
-              class="btn_usuario"
-              type="button"
-              id="btn_usuario"
-              icon="pi pi-user"
-              severity="contrast"
-              (onClick)="menu.toggle($event)"
-              label="{{usuario}}"
-              [rounded]="true" [text]="true"
-      />
-      <p-menu #menu [popup]="true" [model]="items"></p-menu>
-    </li>
-  </ul>
+<nav class="bg-slate-900 text-white shadow-md">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+    <span class="text-xl font-bold tracking-tight text-amber-400">Ventas</span>
+    <ul class="flex items-center gap-4 text-sm font-medium">
+      <li><a [routerLink]="['/resume/home']" routerLinkActive="text-amber-400" class="hover:text-amber-300 transition">Home</a></li>
+      <li><a [routerLink]="['productos']" routerLinkActive="text-amber-400" class="hover:text-amber-300 transition">Producto</a></li>
+      <li><a [routerLink]="['empleado']" routerLinkActive="text-amber-400" class="hover:text-amber-300 transition">Empleado</a></li>
+      <li><a [routerLink]="['clientes']" routerLinkActive="text-amber-400" class="hover:text-amber-300 transition">Cliente</a></li>
+      <li><a [routerLink]="['ventas']" routerLinkActive="text-amber-400" class="hover:text-amber-300 transition">Nueva Venta</a></li>
+      <li class="relative">
+        <button
+          type="button"
+          id="btn_usuario"
+          class="flex items-center gap-2 rounded-full bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 cursor-pointer"
+          (click)="toggleMenu()"
+        >
+          <span>{{ usuario }}</span>
+          <span class="text-xs opacity-75">▾</span>
+        </button>
+        @if (menuOpen()) {
+          <div class="absolute right-0 mt-2 w-48 rounded-lg bg-white py-1 text-slate-800 shadow-xl ring-1 ring-slate-200 z-40">
+            @for (item of items; track $index) {
+              @if (item.separator) {
+                <hr class="my-1 border-slate-200" />
+              } @else if (item.routerLink) {
+                <a
+                  [routerLink]="item.routerLink"
+                  (click)="item.command?.()"
+                  class="block px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium"
+                >
+                  {{ item.label }}
+                </a>
+              } @else {
+                <div class="px-4 py-1.5 text-xs text-slate-500">{{ item.label }}</div>
+              }
+            }
+          </div>
+        }
+      </li>
+    </ul>
+  </div>
 </nav>
-<section>
-    <router-outlet></router-outlet>
+<section class="mx-auto max-w-7xl p-4 sm:p-6">
+  <router-outlet></router-outlet>
 </section>

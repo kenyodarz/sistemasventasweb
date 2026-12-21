@@ -5,7 +5,7 @@ import { of, throwError } from 'rxjs';
 import { LoginComponent } from 'src/app/pages/login/login.component';
 import { EmpleadoService } from 'src/app/core/services/empleado.service';
 import { TokenStorageService } from 'src/app/core/services/token-storage.service';
-import { MessageService } from 'primeng/api';
+import { NotificationService } from 'src/app/shared/ui/notification.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 describe('LoginComponent', () => {
@@ -41,7 +41,7 @@ describe('LoginComponent', () => {
                 { provide: EmpleadoService, useValue: empleadoServiceMock },
                 { provide: Router, useValue: routerMock },
                 { provide: TokenStorageService, useValue: tokenStorageMock },
-                { provide: MessageService, useValue: messageServiceMock }
+                { provide: NotificationService, useValue: messageServiceMock }
             ]
         }).compileComponents();
 

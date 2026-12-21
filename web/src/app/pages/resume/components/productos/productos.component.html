@@ -1,194 +1,74 @@
-<div class="grid container">
-  <div class="col-fixed formulario_usuario">
-    <div class="box">
-      <p-card>
-        <form [formGroup]="formProducto">
-          <div class="fluid formgrid" style="margin: 1em 0">
-            <div>
-              <div>Nombre Producto *</div>
-              <input
-                pInputText
-                type="text"
-                formControlName="nombres"
-                placeholder="Requerido"
-                />
-                @if (
-                  !formProducto.controls['nombres'].valid &&
-                  formProducto.controls['nombres'].dirty
-                  ) {
-                  <p-message
-                    severity="error"
-                    text="Ingrese el nombre completo del cliente"
-                  ></p-message>
-                }
-              </div>
-              <div>
-                <div>Precio *</div>
-                <input
-                  pInputText
-                  type="text"
-                  formControlName="precio"
-                  placeholder="Requerido"
-                  pKeyFilter="num"
-                  />
-                  @if (
-                    !formProducto.controls['precio'].valid &&
-                    formProducto.controls['precio'].dirty
-                    ) {
-                    <p-message
-                      severity="error"
-                      text="Ingrese un precio"
-                    ></p-message>
-                  }
-                </div>
-                <div>
-                  <div>Stock *</div>
-                  <input
-                    pInputText
-                    type="text"
-                    formControlName="stock"
-                    placeholder="Requerido"
-                    pKeyFilter="int"
-                    />
-                    @if (
-                      !formProducto.controls['stock'].valid &&
-                      formProducto.controls['stock'].dirty
-                      ) {
-                      <p-message
-                        severity="error"
-                        text="stock"
-                      ></p-message>
-                    }
-                  </div>
-                  <div>
-                    <div>Estado *</div>
-                    <input
-                      pInputText
-                      type="text"
-                      formControlName="estado"
-                      placeholder="Requerido"
-                      pKeyFilter="int"
-                      />
-                      @if (
-                        !formProducto.controls['estado'].valid &&
-                        formProducto.controls['estado'].dirty
-                        ) {
-                        <p-message
-                          severity="error"
-                          text="Ingrese un estado de un digito"
-                        ></p-message>
-                      }
-                    </div>
-                  </div>
-                </form>
-                <ng-template pTemplate="footer">
-                  <p-button
-                    icon="pi pi-check"
-                    (click)="onGuardar()"
-                    (keydown.enter)="onGuardar()"
-                    label="Aceptar"
-                    [disabled]="!formProducto.valid"
-                  ></p-button>
-                  <p-button
-                    id="cancelarbtn"
-                    label="Cancelar"
-                    (click)="onCancelar()"
-                    (keydown.enter)="onCancelar()"
-                    icon="pi pi-times"
-                    styleClass="p-button-secondary"
-                    >
-                  </p-button>
-                </ng-template>
-              </p-card>
-            </div>
-          </div>
-          <div class="col">
-            <div class="box">
-              <p-card>
-                <p-table
-                  [value]="productos"
-                  #dt
-                  [paginator]="true"
-                  selectionMode="single"
-                  [(selection)]="selectedProducto"
-                  dataKey="idProducto"
-                  [rows]="10"
-                  [resizableColumns]="true"
-                  columnResizeMode="expand"
-                  [tableStyle]="{ 'min-width': '50rem' }"
-                  [globalFilterFields]="['precio', 'nombres', 'stock', 'estado']"
-                  >
-                  <ng-template pTemplate="caption">
-                    <div style="text-align: right">
-                      <i class="pi pi-search" style="margin: 4px 4px 0 0"></i>
-                      <input
-                        type="text"
-                        pInputText
-                        size="50"
-                        placeholder="Buscar"
-                        (input)="dt.filterGlobal($event.target.value, 'contains')"
-                        style="width: auto"
-                        class="p-inputtext-sm"
-                        />
-                      </div>
-                    </ng-template>
-                    <ng-template pTemplate="header">
-                      <tr>
-                        <th style="width: 3rem" scope="col">#</th>
-                        <th scope="col">Codigo</th>
-                        <th scope="col">Nombres</th>
-                        <th scope="col">Precio</th>
-                        <th scope="col">stock</th>
-                        <th scope="col">Estado</th>
-                        <th style="width: 8rem" scope="col">Acciones</th>
-                      </tr>
-                    </ng-template>
-                    <ng-template pTemplate="body" let-rowIndex="rowIndex" let-producto>
-                      <tr [pSelectableRow]="producto">
-                        <td>{{ rowIndex + 1 }}</td>
-                        <td>{{ producto.idProducto }}</td>
-                        <td>{{ producto.nombres }}</td>
-                        <td>{{ producto.precio | currency }}</td>
-                        <td>{{ producto.stock }}</td>
-                        <td>{{ producto.estado }}</td>
-                        <td>
-                          <button
-                            pButton
-                            pRipple
-                            type="button"
-                            icon="pi pi-pencil"
-                            (click)="onEditar(producto)"
-                            class="p-button-rounded p-button-text p-button-info p-mr-2"
-                            styleClass="p-button-sm"
-                          ></button>
-                          <button
-                            pButton
-                            pRipple
-                            type="button"
-                            icon="pi pi-trash"
-                            class="p-button-rounded p-button-danger p-button-text"
-                            styleClass="p-button-sm"
-                            (click)="onEliminar(producto)"
-                          ></button>
-                        </td>
-                      </tr>
-                    </ng-template>
-                    <ng-template pTemplate="summary">
-                      <div style="text-align: left">
-                        Producto Seleccionado:
-                        {{
-                        selectedProducto
-                        ? selectedProducto.nombres +
-                        " - " +
-                        (selectedProducto.precio | currency) +
-                        " - " +
-                        selectedProducto.stock
-                        : "Ninguno"
-                        }}
-                      </div>
-                    </ng-template>
-                  </p-table></p-card
-                  >
-                </div>
-              </div>
-            </div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Formulario -->
+  <div class="lg:col-span-4 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Producto</h2>
+    <form [formGroup]="formProducto" (ngSubmit)="onGuardar()" class="space-y-4">
+      <div>
+        <label for="nombres" class="block text-sm font-medium text-slate-700 mb-1">Nombres</label>
+        <input id="nombres" type="text" formControlName="nombres" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+      </div>
+      <div>
+        <label for="precio" class="block text-sm font-medium text-slate-700 mb-1">Precio</label>
+        <input id="precio" type="number" step="0.01" formControlName="precio" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+      </div>
+      <div>
+        <label for="stock" class="block text-sm font-medium text-slate-700 mb-1">Stock</label>
+        <input id="stock" type="number" formControlName="stock" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+      </div>
+      <div>
+        <label for="estado" class="block text-sm font-medium text-slate-700 mb-1">Estado</label>
+        <input id="estado" type="text" formControlName="estado" maxlength="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" [disabled]="formProducto.invalid" class="flex-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer">
+          Guardar
+        </button>
+        <button type="button" (click)="onCancelar()" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabla -->
+  <div class="lg:col-span-8 rounded-xl bg-white p-6 shadow-sm border border-slate-200 overflow-x-auto">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Lista de Productos</h2>
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <tr>
+          <th class="px-4 py-3">ID</th>
+          <th class="px-4 py-3">Nombres</th>
+          <th class="px-4 py-3">Precio</th>
+          <th class="px-4 py-3">Stock</th>
+          <th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3 text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        @for (p of productos; track p.idProducto) {
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-slate-500">{{ p.idProducto }}</td>
+            <td class="px-4 py-3 font-medium text-slate-900">{{ p.nombres }}</td>
+            <td class="px-4 py-3 text-slate-700">${{ p.precio }}</td>
+            <td class="px-4 py-3">
+              <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium" [class]="(p.stock ?? 0) > 0 ? 'bg-sky-50 text-sky-700' : 'bg-rose-50 text-rose-700'">
+                {{ p.stock }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">{{ p.estado }}</span>
+            </td>
+            <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+              <button type="button" (click)="onEditar(p)" class="rounded-md bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-100 cursor-pointer">Editar</button>
+              <button type="button" (click)="onEliminar(p)" class="rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer">Eliminar</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="px-4 py-8 text-center text-slate-400">No hay productos registrados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

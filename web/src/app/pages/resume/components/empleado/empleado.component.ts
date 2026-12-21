@@ -10,36 +10,15 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { NotificationService } from 'src/app/shared/ui/notification.service';
+import { ConfirmService } from 'src/app/shared/ui/confirm.service';
 import { EmpleadoService } from 'src/app/core/services/empleado.service';
 import { Empleado } from 'src/app/core/models/empleado';
-
-// PrimeNG Módulos utilizados en la plantilla (agrega o ajusta según necesidad real)
-import { TableModule } from 'primeng/table';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { DialogModule } from 'primeng/dialog';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToastModule } from 'primeng/toast';
-import { CardModule } from 'primeng/card';
-import { MessageModule } from 'primeng/message';
 
 @Component({
   selector: 'app-empleado',
   standalone: true,
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    TableModule,
-    ButtonModule,
-    InputTextModule,
-    DialogModule,
-    ConfirmDialogModule,
-    ToastModule,
-    CardModule,
-    MessageModule
-],
-  providers: [MessageService, ConfirmationService],
+  imports: [FormsModule, ReactiveFormsModule],
   templateUrl: './empleado.component.html',
   styleUrls: ['./empleado.component.css'],
 })
@@ -53,8 +32,8 @@ export class EmpleadoComponent implements OnInit {
     private readonly empleadoService: EmpleadoService,
     private readonly router: Router,
     private readonly fb: UntypedFormBuilder,
-    private readonly messageService: MessageService,
-    private readonly confirmationService: ConfirmationService
+    private readonly messageService: NotificationService,
+    private readonly confirmationService: ConfirmService
   ) {}
 
   ngOnInit(): void {

@@ -1,32 +1,34 @@
-import { Component, OnInit } from '@angular/core';
-
-import { MenuItem } from 'primeng/api';
-import { TokenStorageService } from 'src/app/core/services/token-storage.service';
+import { Component, OnInit, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { MenubarModule } from 'primeng/menubar';
-import { MenuModule } from 'primeng/menu';
-import { ButtonModule } from 'primeng/button';
+import { TokenStorageService } from 'src/app/core/services/token-storage.service';
 
+export interface UserMenuItem {
+  label?: string;
+  separator?: boolean;
+  routerLink?: string[];
+  command?: () => void;
+}
 
 @Component({
   selector: 'app-resume',
   standalone: true,
-    imports: [
-    RouterModule,
-    MenubarModule,
-    MenuModule,
-    ButtonModule
-],
+  imports: [RouterModule],
   templateUrl: './resume.component.html',
   styleUrls: ['./resume.component.css'],
 })
 export class ResumeComponent implements OnInit {
-  items: MenuItem[];
-  usuario: string = '';
+  items: UserMenuItem[] = [];
+  usuario = '';
+  readonly menuOpen = signal(false);
 
   constructor(private readonly token: TokenStorageService) {}
 
+  toggleMenu(): void {
+    this.menuOpen.update((v) => !v);
+  }
+
   loginOut() {
+    this.menuOpen.set(false);
     this.token.signOut();
   }
 
@@ -40,7 +42,6 @@ export class ResumeComponent implements OnInit {
       { separator: true },
       {
         label: 'Cerrar Sesión',
-        icon: 'pi pi-power-off',
         routerLink: ['/login'],
         command: () => this.loginOut(),
       },

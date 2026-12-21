@@ -9,36 +9,19 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 
-// PrimeNG
-import { TableModule } from 'primeng/table';
-import { InputTextModule } from 'primeng/inputtext';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ConfirmationService, MessageService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
+// Servicios UI propios (100% MIT / Tailwind)
+import { NotificationService } from 'src/app/shared/ui/notification.service';
+import { ConfirmService } from 'src/app/shared/ui/confirm.service';
 
 // Servicios
 import { ClienteService } from 'src/app/core/services/cliente.service';
 // Modelos
 import { Cliente } from 'src/app/core/models/cliente';
-import { CardModule } from 'primeng/card';
-import { MessageModule } from 'primeng/message';
 
 @Component({
   selector: 'app-clientes',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    TableModule,
-    InputTextModule,
-    ButtonModule,
-    DialogModule,
-    ConfirmDialogModule,
-    ToastModule,
-    CardModule,
-    MessageModule
-],
+  imports: [ReactiveFormsModule],
   templateUrl: './clientes.component.html',
   styleUrls: ['./clientes.component.css'],
 })
@@ -52,8 +35,8 @@ export class ClientesComponent implements OnInit {
     private readonly clienteService: ClienteService,
     private readonly router: Router,
     private readonly fb: UntypedFormBuilder,
-    private readonly messageService: MessageService,
-    private readonly confirmationService: ConfirmationService
+    private readonly messageService: NotificationService,
+    private readonly confirmationService: ConfirmService
   ) {}
 
   ngOnInit(): void {

@@ -8,7 +8,8 @@ import { ProductoService } from 'src/app/core/services/producto.service';
 import { VentaService } from 'src/app/core/services/venta.service';
 import { DetalleVentaService } from 'src/app/core/services/detalle-venta.service';
 import { TokenStorageService } from 'src/app/core/services/token-storage.service';
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { NotificationService } from 'src/app/shared/ui/notification.service';
+import { ConfirmService } from 'src/app/shared/ui/confirm.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Cliente } from 'src/app/core/models/cliente';
 import { Producto } from 'src/app/core/models/producto';
@@ -78,8 +79,8 @@ describe('RegistrarVentaComponent', () => {
             .overrideComponent(RegistrarVentaComponent, {
             set: {
                 providers: [
-                    { provide: MessageService, useValue: messageServiceMock },
-                    { provide: ConfirmationService, useValue: confirmationServiceMock }
+                    { provide: NotificationService, useValue: messageServiceMock },
+                    { provide: ConfirmService, useValue: confirmationServiceMock }
                 ]
             }
         })
