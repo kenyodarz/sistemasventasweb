@@ -73,7 +73,7 @@ describe('LoginComponent', () => {
     });
 
     it('should successfully login and redirect on onSubmit success', () => {
-        const mockResp = { token: 'jwt-abc', type: 'Bearer', username: 'juan1', expiresInMs: 86400000 };
+        const mockResp = { token: 'jwt-abc', type: 'Bearer', username: 'juan1', expiresInMs: 86400000, idEmpleado: 1, nombres: 'Juan Perez' };
         empleadoServiceMock.login.mockReturnValue(of(mockResp));
 
         component.loginForm.setValue({ username: 'juan1', password: '123' });
@@ -81,7 +81,7 @@ describe('LoginComponent', () => {
 
         expect(empleadoServiceMock.login).toHaveBeenCalledWith({ username: 'juan1', password: '123' });
         expect(tokenStorageMock.guardarToken).toHaveBeenCalledWith('jwt-abc');
-        expect(tokenStorageMock.guardarUsuario).toHaveBeenCalledWith({ user: 'juan1', nombres: 'juan1' });
+        expect(tokenStorageMock.guardarUsuario).toHaveBeenCalledWith({ idEmpleado: 1, user: 'juan1', nombres: 'Juan Perez' });
         expect(component.isLoggedIn).toBe(true);
         expect(component.isLoginFailed).toBe(false);
         expect(messageServiceMock.add).toHaveBeenCalled();

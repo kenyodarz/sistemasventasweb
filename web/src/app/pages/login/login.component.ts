@@ -48,7 +48,11 @@ export class LoginComponent implements OnInit {
     this.empleadoService.login(this.loginForm.value).subscribe({
       next: (data) => {
         this.tokenStorage.guardarToken(data.token);
-        this.tokenStorage.guardarUsuario({ user: data.username, nombres: data.username });
+        this.tokenStorage.guardarUsuario({
+          idEmpleado: data.idEmpleado,
+          user: data.username,
+          nombres: data.nombres ?? data.username,
+        });
         this.isLoginFailed = false;
         this.isLoggedIn = true;
         this.notificationService.add({

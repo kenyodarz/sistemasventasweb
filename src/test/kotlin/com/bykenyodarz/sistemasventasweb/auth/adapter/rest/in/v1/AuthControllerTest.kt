@@ -44,6 +44,8 @@ class AuthControllerTest {
         val body = response.body as LoginResponse
         assertEquals("emp01", body.username)
         assertEquals("Bearer", body.type)
+        assertEquals(1, body.idEmpleado)
+        assertEquals("Pedro", body.nombres)
         assertEquals("emp01", jwtService.extractUsername(body.token))
     }
 

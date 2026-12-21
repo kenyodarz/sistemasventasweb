@@ -20,5 +20,7 @@ data class LoginResponse(
     val token: String,
     val type: String = "Bearer",
     val username: String,
-    val expiresInMs: Long
+    val expiresInMs: Long,
+    val idEmpleado: Int? = null,
+    val nombres: String? = null
 )

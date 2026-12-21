@@ -61,7 +61,9 @@ class AuthController(
             LoginResponse(
                 token = token,
                 username = username,
-                expiresInMs = jwtService.jwtExpirationMs
+                expiresInMs = jwtService.jwtExpirationMs,
+                idEmpleado = empleado.idEmpleado,
+                nombres = empleado.nombres ?: username
             )
         )
     }

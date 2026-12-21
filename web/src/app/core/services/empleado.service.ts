@@ -14,6 +14,8 @@ export interface LoginResponse {
   type: string;
   username: string;
   expiresInMs: number;
+  idEmpleado?: number;
+  nombres?: string;
 }
 
 /**
