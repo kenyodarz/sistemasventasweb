@@ -1,11 +1,11 @@
 spring:
-  # Conexion a la base de datos (sin credenciales hardcodeadas — usar env vars o perfil 'local')
+  # Conexión a la base de datos (sin credenciales fijas — usar variables de entorno o perfil 'local')
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/bd_ventas?serverTimezone=UTC}
     username: ${DB_USER:root}
     password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
-  # Configuraciones del JPA
+  # Configuraciones de JPA
   jpa:
     show-sql: false
     hibernate:
@@ -14,7 +14,6 @@ spring:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
     open-in-view: false
   # Migraciones versionadas de base de datos con Flyway
@@ -30,7 +29,7 @@ CDM:
     jwtSecret: ${JWT_SECRET}
     corsAllowedOrigins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
 
-# Configuracion de Actuator, Prometheus y OpenTelemetry
+# Configuración de Actuator, Prometheus y OpenTelemetry
 management:
   endpoints:
     web:
@@ -38,7 +37,7 @@ management:
         include: health, info, prometheus
   endpoint:
     prometheus:
-      enabled: true
+      access: read_only
     health:
       show-details: when_authorized
   otlp:

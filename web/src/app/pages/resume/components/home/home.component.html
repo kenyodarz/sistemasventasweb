@@ -1,62 +1,113 @@
-<div class="wrapper">
-  <div class="container">
-    <div class="card">
-      <div class="img">
-        <img src="../../../../../assets/img/profile-2.png" alt="" />
-      </div>
-      <div class="top-text">
-        <div class="name">Angular</div>
-        <p>Frontend Framework</p>
-      </div>
-      <div class="bottom-text">
-        <div class="text">
-          Framework para aplicaciones web desarrollado en TypeScript, de código
-          abierto, mantenido por Google, que se utiliza para crear y mantener
-          aplicaciones web de una sola página.
+<div class="min-h-[calc(100vh-8.5rem)] flex items-center justify-center py-8">
+  <div class="grid w-full max-w-5xl grid-cols-1 md:grid-cols-3 gap-8 items-start">
+    <!-- Angular -->
+    <article
+      tabindex="0"
+      class="group surface-card overflow-hidden transition-shadow duration-200 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-accent/40"
+    >
+      <div class="h-1.5 bg-accent"></div>
+      <div class="flex flex-col items-center text-center px-6 pt-8 pb-6">
+        <div class="h-44 w-44 flex items-center justify-center mb-4">
+          <img
+            src="../../../../../assets/img/profile-2.png"
+            alt="Logo de Angular"
+            class="max-h-full max-w-full object-contain"
+          />
         </div>
-        <div class="btn">
-          <a href="https://es.wikipedia.org/wiki/Angular_(framework)"
-            >Leer Mas</a
-          >
-        </div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="img">
-        <img src="../../../../../assets/img/profile-1.png" alt="" />
-      </div>
-      <div class="top-text">
-        <div class="name">Sena</div>
-        <p>ADSI</p>
-      </div>
-      <div class="bottom-text">
-        <div class="text">
-          Proyecto tutorial de ventas web usando el patron MVC, los frameworks Angular
-          y Spring con base de datos MySQL.
-        </div>
-        <div class="btn">
-          <a href="#">Bienvenido</a>
-        </div>
-      </div>
-    </div>
+        <h2 class="text-2xl font-bold text-ink">Angular</h2>
+        <span class="badge badge-accent mt-1.5">Frontend Framework</span>
 
-    <div class="card">
-      <div class="img">
-        <img src="../../../../../assets/img/profile-3.svg" alt="" />
-      </div>
-      <div class="top-text">
-        <div class="name">Spring</div>
-        <p>Backend Framework</p>
-      </div>
-      <div class="bottom-text">
-        <div class="text">
-          Framework para el desarrollo de aplicaciones y contenedor de inversión
-          de control, de código abierto para la plataforma Java.
+        <div class="card-reveal-panel w-full">
+          <div class="card-reveal-inner">
+            <p class="pt-4 text-sm leading-relaxed text-ink-muted text-justify">
+              Framework para aplicaciones web desarrollado en TypeScript, de código
+              abierto, mantenido por Google, que se utiliza para crear y mantener
+              aplicaciones web de una sola página.
+            </p>
+            <div class="mt-4 text-left">
+              <a
+                href="https://es.wikipedia.org/wiki/Angular_(framework)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-accent btn-sm"
+              >
+                Leer Mas
+              </a>
+            </div>
+          </div>
         </div>
-        <div class="btn">
-          <a href="https://es.wikipedia.org/wiki/Spring_Framework">Leer Mas</a>
+      </div>
+    </article>
+
+    <!-- Sena -->
+    <article
+      tabindex="0"
+      class="group surface-card overflow-hidden transition-shadow duration-200 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
+    >
+      <div class="h-1.5 bg-primary"></div>
+      <div class="flex flex-col items-center text-center px-6 pt-8 pb-6">
+        <div class="h-44 w-44 flex items-center justify-center mb-4">
+          <img
+            src="../../../../../assets/img/profile-1.png"
+            alt="Logo del SENA"
+            class="max-h-full max-w-full object-contain"
+          />
+        </div>
+        <h2 class="text-2xl font-bold text-ink">Sena</h2>
+        <span class="badge badge-primary mt-1.5">ADSI</span>
+
+        <div class="card-reveal-panel w-full">
+          <div class="card-reveal-inner">
+            <p class="pt-4 text-sm leading-relaxed text-ink-muted text-justify">
+              Proyecto tutorial de ventas web usando el patron MVC, los frameworks Angular
+              y Spring con base de datos MySQL.
+            </p>
+            <div class="mt-4 text-left">
+              <a href="#" (click)="$event.preventDefault()" class="btn btn-primary btn-sm">
+                Bienvenido
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </article>
+
+    <!-- Spring -->
+    <article
+      tabindex="0"
+      class="group surface-card overflow-hidden transition-shadow duration-200 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-secondary/40"
+    >
+      <div class="h-1.5 bg-secondary"></div>
+      <div class="flex flex-col items-center text-center px-6 pt-8 pb-6">
+        <div class="h-44 w-44 flex items-center justify-center mb-4">
+          <img
+            src="../../../../../assets/img/profile-3.svg"
+            alt="Logo de Spring"
+            class="max-h-full max-w-full object-contain"
+          />
+        </div>
+        <h2 class="text-2xl font-bold text-ink">Spring</h2>
+        <span class="badge badge-info mt-1.5">Backend Framework</span>
+
+        <div class="card-reveal-panel w-full">
+          <div class="card-reveal-inner">
+            <p class="pt-4 text-sm leading-relaxed text-ink-muted text-justify">
+              Framework para el desarrollo de aplicaciones y contenedor de inversión
+              de control, de código abierto para la plataforma Java.
+            </p>
+            <div class="mt-4 text-left">
+              <a
+                href="https://es.wikipedia.org/wiki/Spring_Framework"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary btn-sm"
+              >
+                Leer Mas
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
   </div>
 </div>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 
 import {
   UntypedFormGroup,
@@ -33,7 +33,8 @@ export class EmpleadoComponent implements OnInit {
     private readonly router: Router,
     private readonly fb: UntypedFormBuilder,
     private readonly messageService: NotificationService,
-    private readonly confirmationService: ConfirmService
+    private readonly confirmationService: ConfirmService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -52,6 +53,7 @@ export class EmpleadoComponent implements OnInit {
     this.empleadoService.getAll().subscribe((array: Empleado[]) => {
       array.sort((a, b) => a.nombres.localeCompare(b.nombres));
       this.empleados = array;
+      this.cdr.markForCheck();
     });
   }
 
@@ -76,6 +78,7 @@ export class EmpleadoComponent implements OnInit {
       this.empleados[index] = empleado;
     }
     this.formEmpleado.reset();
+    this.cdr.markForCheck();
   }
 
   cargarEmpleadoParaEditar() {
@@ -124,6 +127,7 @@ export class EmpleadoComponent implements OnInit {
     if (index !== -1) {
       this.empleados.splice(index, 1);
     }
+    this.cdr.markForCheck();
   }
 
   onEliminar(empleado: Empleado) {

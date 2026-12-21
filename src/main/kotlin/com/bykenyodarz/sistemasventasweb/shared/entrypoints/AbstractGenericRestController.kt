@@ -57,7 +57,7 @@ abstract class AbstractGenericRestController<E : Any, ID : Serializable, REQ : A
      * @return Respuesta HTTP `200 OK` con la lista de DTOs de salida.
      */
     @GetMapping("/all")
-    fun getAll(): ResponseEntity<List<RES>> {
+    open fun getAll(): ResponseEntity<List<RES>> {
         val list = serviceAPI.getAll().map(toResponse)
         return ResponseEntity.ok().body(list)
     }
@@ -69,7 +69,7 @@ abstract class AbstractGenericRestController<E : Any, ID : Serializable, REQ : A
      * @return Respuesta HTTP `200 OK` con el recurso encontrado o `404 Not Found` si no existe.
      */
     @GetMapping("/{id}")
-    fun getOne(@PathVariable id: ID): ResponseEntity<*> {
+    open fun getOne(@PathVariable id: ID): ResponseEntity<*> {
         val entity = serviceAPI.getById(id) ?: return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Recurso no encontrado")
         return ResponseEntity.ok().body(toResponse(entity))
     }
@@ -82,7 +82,7 @@ abstract class AbstractGenericRestController<E : Any, ID : Serializable, REQ : A
      * @return `201 Created` con el recurso guardado, o `400 Bad Request` si hay errores de validación.
      */
     @PostMapping("/save")
-    fun save(@RequestBody @Valid request: REQ, result: BindingResult): ResponseEntity<*> {
+    open fun save(@RequestBody @Valid request: REQ, result: BindingResult): ResponseEntity<*> {
         if (result.hasErrors()) {
             return validar(result)
         }
@@ -98,7 +98,7 @@ abstract class AbstractGenericRestController<E : Any, ID : Serializable, REQ : A
      * @return `200 OK` con el recurso eliminado, o `404 Not Found` si no existe.
      */
     @DeleteMapping("/{id}")
-    fun deleteById(@PathVariable id: ID): ResponseEntity<Any> {
+    open fun deleteById(@PathVariable id: ID): ResponseEntity<Any> {
         val entity = serviceAPI.getById(id) ?: return ResponseEntity(HttpStatus.NOT_FOUND)
         serviceAPI.deleteById(id)
         return ResponseEntity.ok().body(toResponse(entity) as Any)
@@ -113,5 +113,5 @@ abstract class AbstractGenericRestController<E : Any, ID : Serializable, REQ : A
         replaceWith = ReplaceWith("deleteById(id)")
     )
     @GetMapping("/delete/{id}")
-    fun delete(@PathVariable id: ID): ResponseEntity<Any> = deleteById(id)
+    open fun delete(@PathVariable id: ID): ResponseEntity<Any> = deleteById(id)
 }

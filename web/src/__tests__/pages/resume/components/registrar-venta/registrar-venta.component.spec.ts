@@ -205,6 +205,6 @@ describe('RegistrarVentaComponent', () => {
             items: [{ idProducto: 2, cantidad: 1 }]
         });
         expect(messageServiceMock.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
-        expect(routerMock.navigateByUrl).toHaveBeenCalledWith('home');
+        expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/resume/home');
     });
 });

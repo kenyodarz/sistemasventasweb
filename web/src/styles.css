@@ -1,9 +1,412 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
 @import "tailwindcss";
+
+/*
+ * =============================================================================
+ * SISTEMA DE DISEÑO — "Sistema de Ventas" (Paleta: Punto de Venta Fresco)
+ * Guía didáctica: lee cada sección para entender el porqué de cada decisión.
+ * Documentación completa: docs/DESIGN_SYSTEM.md
+ * =============================================================================
+ */
+:root {
+  /*
+   * REGLA 60-30-10 DE COLOR
+   * - 60% Neutros (fondos y superficies): dan aire y reducen la fatiga visual.
+   * - 30% Marca y primario (Teal bosque / esmeralda): estructuran la interfaz.
+   * - 10% Acento (Coral cálido): guía el ojo hacia la acción o estado activo.
+   */
+
+  /* 30% Marca y color primario */
+  --color-brand: #134e4a;            /* Navbar, encabezado de login */
+  --color-brand-hover: #115e59;
+  --color-primary: #0f766e;          /* Acción principal (Guardar, Iniciar) */
+  --color-primary-hover: #0d625b;
+  --color-secondary: #0891b2;        /* Acción informativa / soporte */
+  --color-secondary-hover: #0e7490;
+
+  /* 10% Acento de alto contraste */
+  --color-accent: #ea580c;           /* Indicador activo y foco de marca */
+  --color-accent-hover: #c2410c;
+
+  /* Estados semánticos (el significado nunca cambia entre pantallas) */
+  --color-success: #15803d;          /* Operación completada */
+  --color-warn: #d97706;             /* Advertencia / precaución */
+  --color-error: #dc2626;            /* Error o acción destructiva (Eliminar) */
+  --color-info: #0891b2;             /* Información contextual */
+
+  /* 60% Superficies y texto cálido (piedra/crema, contraste WCAG AA) */
+  --color-background: #fafaf9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f5f4;
+  --color-border: #e7e5e4;
+  --color-text: #1c1917;
+  --color-text-muted: #57534e;
+
+  /* Elevación / sombras suaves */
+  --shadow-card: 0 2px 6px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-elevated: 0 12px 28px -8px rgba(19, 78, 74, 0.18);
+
+  /*
+   * SISTEMA DE MOVIMIENTO (Motion Tokens)
+   * Regla UX: la animación debe explicar un cambio de estado, no decorar.
+   * - Rápida (150ms): hover/focus de botones, links e inputs.
+   * - Media (200ms): menús, modales y toasts que entran o salen.
+   * - Revelado (240ms): expansión progresiva de tarjetas (sin saltos bruscos).
+   */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 150ms;
+  --duration-medium: 200ms;
+  --duration-reveal: 240ms;
+}
+
+/* Mapeo de tokens :root a utilidades nativas de Tailwind CSS v4 */
+@theme inline {
+  --color-brand: var(--color-brand);
+  --color-brand-hover: var(--color-brand-hover);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-hover: var(--color-secondary-hover);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-success: var(--color-success);
+  --color-warn: var(--color-warn);
+  --color-error: var(--color-error);
+  --color-info: var(--color-info);
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-border: var(--color-border);
+  --color-ink: var(--color-text);
+  --color-ink-muted: var(--color-text-muted);
+}
 
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    @apply bg-slate-50 text-slate-900 antialiased;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    background-image: radial-gradient(color-mix(in srgb, var(--color-primary) 7%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+    @apply antialiased;
+  }
+
+  /* Tipografía de títulos separada para crear jerarquía visual clara */
+  h1, h2, h3 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+
+  /*
+   * Accesibilidad obligatoria (WCAG 2.3.3):
+   * Respeta a usuarios que configuraron "reducir movimiento" en su sistema.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * =============================================================================
+ * Componentes semánticos reutilizables
+ * =============================================================================
+ */
+@layer components {
+  /* Superficies */
+  .surface-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    @apply rounded-2xl;
+  }
+
+  .surface-muted {
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    @apply rounded-xl;
+  }
+
+  /*
+   * Divulgación progresiva (Progressive Disclosure) para tarjetas del Home:
+   * - Muestra solo el logo, título y categoría en reposo.
+   * - Revela descripción y acción al pasar el ratón (:hover) O al navegar con
+   *   teclado (:focus-within), evitando saltos bruscos de layout.
+   */
+  .card-reveal-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--duration-reveal) var(--ease-standard),
+      opacity var(--duration-medium) var(--ease-standard);
+  }
+
+  .group:hover .card-reveal-panel,
+  .group:focus-within .card-reveal-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .card-reveal-inner {
+    overflow: hidden;
+  }
+
+  /* Formularios */
+  .form-label {
+    color: var(--color-text);
+    @apply block text-sm font-medium mb-1;
+  }
+
+  .form-input {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+    @apply w-full rounded-xl px-3.5 py-2 text-sm placeholder:text-stone-400 focus:outline-none;
+  }
+
+  .form-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
+
+  /* Botones base y variantes semánticas */
+  .btn {
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
+    @apply inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs rounded-lg;
+  }
+
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+  }
+
+  .btn-primary:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  }
+
+  .btn-accent {
+    background-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background-color: var(--color-accent-hover);
+  }
+
+  .btn-brand {
+    background-color: var(--color-brand);
+    color: #ffffff;
+  }
+
+  .btn-brand:hover:not(:disabled) {
+    background-color: var(--color-brand-hover);
+  }
+
+  .btn-secondary {
+    background-color: var(--color-secondary);
+    color: #ffffff;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-secondary-hover);
+  }
+
+  .btn-outline {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background-color: var(--color-surface-muted);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .btn-success {
+    background-color: var(--color-success);
+    color: #ffffff;
+  }
+
+  .btn-success:hover:not(:disabled) {
+    background-color: var(--color-success-hover);
+  }
+
+  .btn-warn-soft {
+    background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    color: var(--color-accent-hover);
+  }
+
+  .btn-warn-soft:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+
+  .btn-error {
+    background-color: var(--color-error);
+    color: #ffffff;
+  }
+
+  .btn-error:hover:not(:disabled) {
+    background-color: var(--color-error-hover);
+  }
+
+  .btn-error-soft {
+    background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
+    color: var(--color-error-hover);
+  }
+
+  .btn-error-soft:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-error) 20%, transparent);
+  }
+
+  /* Alertas / Mensajes semánticos */
+  .alert {
+    @apply rounded-xl border px-4 py-3 text-sm;
+  }
+
+  .alert-info {
+    background-color: color-mix(in srgb, var(--color-info) 10%, #ffffff);
+    border-color: color-mix(in srgb, var(--color-info) 30%, transparent);
+    color: color-mix(in srgb, var(--color-info) 85%, #000000);
+  }
+
+  .alert-warn {
+    background-color: color-mix(in srgb, var(--color-warn) 10%, #ffffff);
+    border-color: color-mix(in srgb, var(--color-warn) 30%, transparent);
+    color: color-mix(in srgb, var(--color-warn) 85%, #000000);
+  }
+
+  .alert-error {
+    background-color: color-mix(in srgb, var(--color-error) 8%, #ffffff);
+    border-color: color-mix(in srgb, var(--color-error) 28%, transparent);
+    color: color-mix(in srgb, var(--color-error) 85%, #000000);
+  }
+
+  .alert-success {
+    background-color: color-mix(in srgb, var(--color-success) 10%, #ffffff);
+    border-color: color-mix(in srgb, var(--color-success) 30%, transparent);
+    color: color-mix(in srgb, var(--color-success) 85%, #000000);
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .badge-primary {
+    background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+  }
+
+  .badge-accent {
+    background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    color: var(--color-accent-hover);
+  }
+
+  .badge-success {
+    background-color: color-mix(in srgb, var(--color-success) 12%, transparent);
+    color: var(--color-success-hover);
+  }
+
+  .badge-info {
+    background-color: color-mix(in srgb, var(--color-info) 12%, transparent);
+    color: var(--color-secondary-hover);
+  }
+
+  .badge-error {
+    background-color: color-mix(in srgb, var(--color-error) 12%, transparent);
+    color: var(--color-error-hover);
+  }
+
+  /* Tablas */
+  .data-table {
+    @apply min-w-full divide-y divide-border text-sm;
+  }
+
+  .data-table-head {
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-muted);
+    @apply text-left text-xs font-bold uppercase tracking-wider;
+  }
+
+  .data-table-row {
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .data-table-row:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+  }
+
+  /* Links de navegación */
+  .nav-link {
+    transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+    @apply rounded-lg px-3 py-1.5 text-sm font-medium text-teal-100 hover:bg-brand-hover hover:text-white;
+  }
+
+  .nav-link-active {
+    background-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  .nav-link-active:hover {
+    background-color: var(--color-accent-hover);
+    color: #ffffff;
+  }
+
+  /* Animaciones funcionales sutiles */
+  .animate-fade-in {
+    animation: ui-fade-in var(--duration-fast) var(--ease-standard) both;
+  }
+
+  .animate-panel-in {
+    animation: ui-panel-in var(--duration-medium) var(--ease-standard) both;
+  }
+
+  .animate-toast-in {
+    animation: ui-toast-in var(--duration-medium) var(--ease-standard) both;
+  }
+}
+
+@keyframes ui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ui-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }

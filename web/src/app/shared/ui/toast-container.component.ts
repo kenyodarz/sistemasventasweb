@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { NotificationService, ToastSeverity } from './notification.service';
 
 /**
- * Contenedor global de notificaciones toast estilizado con Tailwind CSS.
+ * Contenedor global de notificaciones toast estilizado con tokens globales y Tailwind CSS.
  */
 @Component({
   selector: 'app-toast-container',
@@ -12,7 +12,7 @@ import { NotificationService, ToastSeverity } from './notification.service';
       @for (toast of notificationService.toasts(); track toast.id) {
         <div
           role="alert"
-          class="pointer-events-auto rounded-lg border px-4 py-3 shadow-lg transition-all flex items-start justify-between gap-3"
+          class="animate-toast-in pointer-events-auto alert shadow-lg flex items-start justify-between gap-3"
           [class]="getClasses(toast.severity)"
         >
           <div class="min-w-0">
@@ -42,13 +42,13 @@ export class ToastContainerComponent {
   getClasses(severity?: ToastSeverity): string {
     switch (severity) {
       case 'success':
-        return 'bg-emerald-50 border-emerald-200 text-emerald-900';
+        return 'alert-success';
       case 'warn':
-        return 'bg-amber-50 border-amber-200 text-amber-900';
+        return 'alert-warn';
       case 'error':
-        return 'bg-rose-50 border-rose-200 text-rose-900';
+        return 'alert-error';
       default:
-        return 'bg-sky-50 border-sky-200 text-sky-900';
+        return 'alert-info';
     }
   }
 }

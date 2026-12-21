@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 
 import { RouterModule, Router } from '@angular/router';
 import {
@@ -53,7 +53,8 @@ export class RegistrarVentaComponent implements OnInit {
     private readonly fb: UntypedFormBuilder,
     private readonly messageService: NotificationService,
     private readonly confirmationService: ConfirmService,
-    private readonly token: TokenStorageService
+    private readonly token: TokenStorageService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -73,6 +74,7 @@ export class RegistrarVentaComponent implements OnInit {
         this.cliente = cliente;
         this.dni = cliente.dni;
         this.nombreCliente = cliente.nombres;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.messageService.add({
@@ -83,6 +85,7 @@ export class RegistrarVentaComponent implements OnInit {
         this.dni = '';
         this.nombreCliente = '';
         this.cliente = null;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -102,6 +105,7 @@ export class RegistrarVentaComponent implements OnInit {
           if (producto.stock > 0) {
             this.cantidadProducto = 1;
           }
+          this.cdr.markForCheck();
         },
         error: (err: any) => {
           this.messageService.add({
@@ -111,15 +115,17 @@ export class RegistrarVentaComponent implements OnInit {
           });
           this.idProducto = null;
           this.producto = new Producto();
+          this.cdr.markForCheck();
         }
       });
     }
   }
 
   obtenerNumeroSerie() {
-    this.ventaService
-      .obtenerSerie()
-      .subscribe((w) => (this.numeroSerie = w.numero));
+    this.ventaService.obtenerSerie().subscribe((w) => {
+      this.numeroSerie = w.numero;
+      this.cdr.markForCheck();
+    });
   }
 
   /**
@@ -179,7 +185,7 @@ export class RegistrarVentaComponent implements OnInit {
           summary: '¡¡¡Exito!!!',
           detail: `Guardado correctamente ${res.venta.numeroSerie}`,
         });
-        this.router.navigateByUrl('home');
+        this.router.navigateByUrl('/resume/home');
       },
       error: (err) => {
         this.messageService.add({

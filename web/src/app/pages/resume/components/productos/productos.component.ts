@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import {
   FormGroup,
   FormBuilder,
@@ -37,7 +37,8 @@ export class ProductosComponent implements OnInit {
     private readonly router: Router,
     private readonly fb: FormBuilder,
     private readonly messageService: NotificationService,
-    private readonly confirmationService: ConfirmService
+    private readonly confirmationService: ConfirmService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -64,6 +65,7 @@ export class ProductosComponent implements OnInit {
         a.nombres.localeCompare(b.nombres)
       );
       this.productos = productosList;
+      this.cdr.markForCheck();
     });
   }
 
@@ -98,6 +100,7 @@ export class ProductosComponent implements OnInit {
       this.productos[index] = producto;
     }
     this.formProducto.reset();
+    this.cdr.markForCheck();
   }
 
   editarProducto() {
@@ -147,6 +150,7 @@ export class ProductosComponent implements OnInit {
       (e) => e.idProducto !== producto.idProducto
     );
     console.log('Después de filtrar. Total productos:', this.productos.length);
+    this.cdr.markForCheck();
   }
 
   onEliminar(producto: Producto) {

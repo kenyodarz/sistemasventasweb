@@ -2,71 +2,59 @@
   <!-- Panel Izquierdo: Búsqueda de Cliente y Producto -->
   <div class="lg:col-span-5 space-y-6">
     <!-- Datos Cliente -->
-    <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200 space-y-3">
-      <h2 class="text-base font-semibold text-slate-900">Datos del Cliente</h2>
+    <div class="surface-card p-6 space-y-3">
+      <h2 class="text-base font-semibold text-ink">Datos del Cliente</h2>
       <div class="flex gap-2">
         <input
           type="text"
           placeholder="DNI del cliente"
           [(ngModel)]="dni"
-          class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          class="form-input flex-1"
         />
-        <button
-          type="button"
-          (click)="buscarClientePorDNI(dni)"
-          class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 cursor-pointer"
-        >
+        <button type="button" (click)="buscarClientePorDNI(dni)" class="btn btn-brand">
           Buscar
         </button>
       </div>
       @if (nombreCliente) {
-        <div class="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 border border-emerald-200">
+        <div class="alert alert-success py-2">
           Cliente: <strong>{{ nombreCliente }}</strong>
         </div>
       }
     </div>
 
     <!-- Datos Producto -->
-    <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200 space-y-3">
-      <h2 class="text-base font-semibold text-slate-900">Datos del Producto</h2>
+    <div class="surface-card p-6 space-y-3">
+      <h2 class="text-base font-semibold text-ink">Datos del Producto</h2>
       <div class="flex gap-2">
         <input
           type="number"
           placeholder="ID del producto"
           [(ngModel)]="idProducto"
-          class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          class="form-input flex-1"
         />
-        <button
-          type="button"
-          (click)="obtenerProducto(idProducto)"
-          class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 cursor-pointer"
-        >
+        <button type="button" (click)="obtenerProducto(idProducto)" class="btn btn-brand">
           Buscar
         </button>
       </div>
       @if (producto.idProducto) {
-        <div class="rounded-lg bg-slate-50 p-3 text-sm text-slate-700 border border-slate-200 space-y-1">
-          <div class="font-semibold text-slate-900">{{ producto.nombres }}</div>
-          <div class="flex justify-between text-xs">
-            <span>Precio: <strong>${{ producto.precio }}</strong></span>
-            <span>Stock: <strong>{{ producto.stock }}</strong></span>
+        <div class="surface-muted p-3 text-sm text-ink space-y-1">
+          <div class="font-semibold">{{ producto.nombres }}</div>
+          <div class="flex justify-between text-xs text-ink-muted">
+            <span>Precio: <strong class="text-ink">${{ producto.precio }}</strong></span>
+            <span>Stock: <strong class="text-ink">{{ producto.stock }}</strong></span>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <label for="cantidad" class="text-sm text-slate-700">Cantidad:</label>
+          <label for="cantidad" class="text-sm text-ink">Cantidad:</label>
           <input
             id="cantidad"
             type="number"
             min="1"
             [max]="producto.stock ?? 1"
             [(ngModel)]="cantidadProducto"
-            class="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            class="form-input w-24"
           />
-          <button
-            type="button"
-            (click)="onAgregarProducto()"
-            class="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 cursor-pointer"
-          >
+          <button type="button" (click)="onAgregarProducto()" class="btn btn-primary ml-auto">
             Agregar
           </button>
         </div>
@@ -75,18 +63,18 @@
   </div>
 
   <!-- Panel Derecho: Detalle de Venta -->
-  <div class="lg:col-span-7 rounded-xl bg-white p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+  <div class="lg:col-span-7 surface-card p-6 flex flex-col justify-between">
     <div>
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold text-slate-900">Detalle de Venta</h2>
-        <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-mono font-semibold text-indigo-700">
+        <h2 class="text-lg font-semibold text-ink">Detalle de Venta</h2>
+        <span class="badge badge-primary font-mono px-3 py-1">
           Serie: {{ numeroSerie || '--------' }}
         </span>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200 text-sm">
-          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <table class="data-table">
+          <thead class="data-table-head">
             <tr>
               <th class="px-3 py-2.5">Producto</th>
               <th class="px-3 py-2.5">Precio</th>
@@ -95,22 +83,22 @@
               <th class="px-3 py-2.5 text-right">Acción</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody class="divide-y divide-border">
             @for (item of ventasNuevas; track item.id) {
-              <tr>
-                <td class="px-3 py-2.5 font-medium text-slate-900">{{ item.descriptionP }}</td>
-                <td class="px-3 py-2.5 text-slate-700">${{ item.precio }}</td>
-                <td class="px-3 py-2.5 text-slate-700">{{ item.cantidad }}</td>
-                <td class="px-3 py-2.5 font-semibold text-slate-900">${{ item.subtotal }}</td>
+              <tr class="data-table-row">
+                <td class="px-3 py-2.5 font-medium text-ink">{{ item.descriptionP }}</td>
+                <td class="px-3 py-2.5 text-ink">${{ item.precio }}</td>
+                <td class="px-3 py-2.5 text-ink">{{ item.cantidad }}</td>
+                <td class="px-3 py-2.5 font-semibold text-ink">${{ item.subtotal }}</td>
                 <td class="px-3 py-2.5 text-right">
-                  <button type="button" (click)="onEliminar(item)" class="rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer">
+                  <button type="button" (click)="onEliminar(item)" class="btn btn-sm btn-error-soft">
                     Quitar
                   </button>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" class="px-3 py-8 text-center text-slate-400">Agrega productos para iniciar la venta.</td>
+                <td colspan="5" class="px-3 py-8 text-center text-ink-muted">Agrega productos para iniciar la venta.</td>
               </tr>
             }
           </tbody>
@@ -118,13 +106,13 @@
       </div>
     </div>
 
-    <div class="mt-6 flex items-center justify-between border-t border-slate-200 pt-4">
-      <div class="text-lg font-bold text-slate-900">Total: ${{ total }}</div>
+    <div class="mt-6 flex items-center justify-between border-t border-border pt-4">
+      <div class="text-lg font-bold text-ink">Total: ${{ total }}</div>
       <button
         type="button"
         (click)="onGenerarVenta()"
         [disabled]="ventasNuevas.length === 0 || !cliente"
-        class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+        class="btn btn-success px-5 py-2.5 font-semibold"
       >
         Generar Venta
       </button>

@@ -40,7 +40,6 @@
             "outputPath": "../src/main/resources/static",
             "index": "src/index.html",
             "polyfills": [
-              "src/polyfills.ts",
               "zone.js"
             ],
             "tsConfig": "tsconfig.app.json",

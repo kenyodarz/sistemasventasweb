@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 
 import {
   UntypedFormGroup,
@@ -36,7 +36,8 @@ export class ClientesComponent implements OnInit {
     private readonly router: Router,
     private readonly fb: UntypedFormBuilder,
     private readonly messageService: NotificationService,
-    private readonly confirmationService: ConfirmService
+    private readonly confirmationService: ConfirmService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -60,6 +61,7 @@ export class ClientesComponent implements OnInit {
         a.nombres.localeCompare(b.nombres)
       );
       this.clientes = clienteList;
+      this.cdr.markForCheck();
     });
   }
 
@@ -94,6 +96,7 @@ export class ClientesComponent implements OnInit {
       this.clientes[index] = cliente;
     }
     this.formCliente.reset();
+    this.cdr.markForCheck();
   }
 
   cargarClienteParaEditar() {
@@ -142,6 +145,7 @@ export class ClientesComponent implements OnInit {
       (c) => c.idCliente !== cliente.idCliente
     );
     console.log('Después de filtrar. Total clientes:', this.clientes.length);
+    this.cdr.markForCheck();
   }
 
   onEliminar(cliente: Cliente) {
